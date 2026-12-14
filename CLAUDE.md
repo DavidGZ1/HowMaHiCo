@@ -7,7 +7,10 @@ RMarkdown reporting pipeline that ingests LC-MS search-engine output (FragPipe, 
 PEAKS), normalizes it into one unified long-format table (`pep_all`), and renders
 self-contained interactive HTML QC reports plus csv/xlsx/png result exports.
 
-**Current version: 0.28.2** — Phases 1–6 of the package conversion are complete.
+**Current version: 0.28.3** — Phases 1–6 of the package conversion are complete.
+v0.28.3: `get_mat_log2area()` drops `col` levels with no quantified peptide (e.g.
+a sample with nothing inside the `pep_short` window) with a warning naming them,
+instead of aborting in `select(all_of(levels))`.
 v0.28.2 hides quality-score metrics that are `NA` for every sample (depth metrics
 in `default` mode, DIA RT/IM errors for FragPipe/PEAKS, `ppm` for DIA-NN) from the
 `01_mhc_overview` heatmap (`plot_quality_heatmap(drop_all_na = TRUE)`) and

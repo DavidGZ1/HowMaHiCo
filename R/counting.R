@@ -279,7 +279,11 @@ list_sequences <- function(input, by){
 #' @return A numeric matrix with `NA`s preserved, rows named by `row` and
 #'   columns ordered by the factor levels of `col`. When no `row` has a single
 #'   non-missing `Log2Area` (all Areas absent or zero), a `0 x n` matrix with the
-#'   expected column names is returned with a warning.
+#'   expected column names is returned with a warning. Otherwise, levels of `col`
+#'   with no row left after the phantom-ID filter (e.g. a sample with no
+#'   peptide inside the `pep_short` length window, or whose only peptides have a
+#'   missing `Log2Area` in every level) are dropped from the columns with a
+#'   warning naming them.
 #'
 #' @export
 #'
@@ -306,10 +310,22 @@ get_mat_log2area <- function(input, row, col){
                   dimnames = list(NULL, ordered_columns)))
   }
 
+  # A level of `col` with no rows left (e.g. a Sample with no peptide inside the
+  # pep_short length window, or whose rows were all phantom IDs) gets no column
+  # from pivot_wider(), and select(all_of()) would abort on it. Drop such levels
+  # with a warning naming them, keeping the factor-level order of the rest.
+  present <- unique(as.character(dplyr::pull(kept, {{ col }})))
+  dropped <- setdiff(ordered_columns, present)
+  if (length(dropped) > 0) {
+    warning("get_mat_log2area(): dropping ", deparse(substitute(col)),
+            " level(s) with no quantified peptides: ",
+            paste(dropped, collapse = ", "), call. = FALSE)
+  }
+
   kept |>
     tidyr::pivot_wider(id_cols = {{ row }}, values_from = Log2Area, names_from = {{ col }}, values_fn = function(x) mean(x, na.rm = TRUE)) |>
     tibble::column_to_rownames(col_for_row_names) |>
-    dplyr::select(dplyr::all_of(ordered_columns)) |> # order in function of levels
+    dplyr::select(dplyr::all_of(setdiff(ordered_columns, dropped))) |> # order in function of levels
     as.matrix()
 }
 

@@ -1,3 +1,12 @@
+# HowMaHiCo 0.28.3
+
+* `get_mat_log2area()` no longer aborts when a level of `col` has no quantified
+  peptide, typically a sample with no peptide inside the `pep_short` length
+  window (or one whose only peptides have no `Log2Area` anywhere). Such levels
+  are dropped from the matrix columns with a warning naming them; the other
+  columns keep their factor-level order. This used to stop the log2(Area)
+  correlation chunk of `01_mhc_overview` (and `00_mhc_report`).
+
 # HowMaHiCo 0.28.2
 
 * `01_mhc_overview` no longer shows quality-score metrics that are `NA` for
