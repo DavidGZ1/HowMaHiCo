@@ -28,7 +28,7 @@ params:
   ShortPeptideLengthMin: 8
   ShortPeptideLengthMax: 13
   PeptideSet: "selected" # "selected" (pep_short, the MHC length window) or "all" (pep_all)
-  PropertySet: "extended" # core (Length, GRAVY, pI, Charge) | extended (+ MW, Boman, hydrophobic moment, instability, aliphatic index, AA class fractions)
+  PropertySet: "extended" # core (Length, GRAVY, pI, Charge) | extended (+ MW, hydrophobic moment, instability, aliphatic index, AA class fractions)
   MotifLength: "auto" # peptide length used for the per-position frequency map: "auto" (modal length) or an integer
   TerminalPositions: "1,2,3,-3,-2,-1" # positions profiled across all lengths; negative counts from the C-terminus
   ChargePh: 7.4 # pH at which the net charge descriptor is computed
@@ -256,7 +256,7 @@ comparable between Conditions.
 
 ## Dominant length
 
-```{r plot-aa-position, echo=FALSE, fig.width=8, fig.height=6, warning=FALSE}
+```{r plot-aa-position, echo=FALSE, fig.width=8, fig.height=8, warning=FALSE}
 p_aa_position <- plot_aa_position_heatmap(aa_positions, ncol = phis_ncol)
 if (is.null(p_aa_position))
   cat("_Not enough equal-length peptides for a positional profile._") else
@@ -272,7 +272,7 @@ length (negative values count from the C-terminus), so peptides of every length
 contribute. This is where an HLA-I anchor shift shows up even when the length
 distribution itself is unchanged.
 
-```{r plot-aa-terminal, echo=FALSE, fig.width=8, fig.height=6, warning=FALSE}
+```{r plot-aa-terminal, echo=FALSE, fig.width=8, fig.height=8, warning=FALSE}
 p_aa_terminal <- plot_aa_position_heatmap(
   aa_terminal, ncol = phis_ncol,
   title = "Terminal-position amino-acid frequency (all lengths)")
@@ -387,8 +387,7 @@ so it is computed once per unique sequence and then attached to each sample that
 identified it. `GRAVY` is the grand average of hydropathy, the mean
 Kyte-Doolittle value over the residues (Kyte & Doolittle 1982) and the standard
 hydrophobicity summary for a peptide. `pI`, net `Charge` (at pH
-`r params$ChargePh`), `MW`, the `Boman` potential-interaction index, the
-`HydrophobicMoment`, the `InstabilityIndex` and the `AliphaticIndex` come from
+`r params$ChargePh`), `MW`, the `HydrophobicMoment`, the `InstabilityIndex` and the `AliphaticIndex` come from
 the corresponding functions of the `Peptides` package. The `frac_*` descriptors
 are the fraction of residues in each amino-acid class.
 
@@ -434,8 +433,7 @@ not shift the reported mass, charge or hydrophobicity; see the PTM profile in
 `01_mhc_overview` for those.
 
 Kyte J & Doolittle RF (1982) *J Mol Biol* 157:105. Osorio D, Rondon-Villarreal P
-& Torres R (2015) *R Journal* 7:4 (the `Peptides` package). Boman HG (2003)
-*J Intern Med* 254:197. Cliff N (1993) *Psychol Bull* 114:494. Benjamini Y &
+& Torres R (2015) *R Journal* 7:4 (the `Peptides` package). Cliff N (1993) *Psychol Bull* 114:494. Benjamini Y &
 Hochberg Y (1995) *J R Stat Soc B* 57:289.
 
 ```{r export-results, echo=FALSE, message=FALSE, warning=FALSE}

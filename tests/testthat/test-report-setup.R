@@ -82,6 +82,39 @@ test_that("report_setup() assigns the documented objects (PepAllSource = build)"
   expect_equal(nrow(e2$pep_all), nrow(e$pep_all))
 })
 
+test_that("report_setup() stops when an .rda pep_all has a different length window", {
+  d <- tempfile("lenwin_"); dir.create(d)
+  on.exit(unlink(d, recursive = TRUE), add = TRUE)
+  pep_all <- make_pep_all()                  # built with the 8-13 AA window
+  rda <- file.path(d, "pep_all.rda")
+  save(pep_all, file = rda)
+  base <- list(FolderData = d, FolderResults = d, FolderFigures = d,
+               PepAllSource = "rda", PepAllFile = rda)
+
+  expect_error(
+    suppressMessages(report_setup(c(base, MHCclass = "MHC2"), envir = new.env())),
+    "8 to 13 AAs.*12 to 25 AAs.*MHCclass = 'MHC2'")
+  expect_error(
+    suppressMessages(report_setup(c(base, MHCclass = "custom",
+                                    ShortPeptideLengthMin = 9,
+                                    ShortPeptideLengthMax = 12), envir = new.env())),
+    "ShortPeptideLengthMin/Max")
+  e <- new.env()
+  expect_no_error(suppressMessages(report_setup(c(base, MHCclass = "MHC1"), envir = e)))
+  expect_equal(e$shortpep_range, c(8, 13))
+})
+
+test_that(".check_length_window() has nothing to compare without a window label", {
+  pep_all <- make_pep_all()
+  # no peptide inside the window: only "others" is left
+  out <- pep_all[pep_all$Length_range == "others", ]
+  out$Length_range <- factor(as.character(out$Length_range))
+  expect_true(.check_length_window(out, c(12, 25)))
+  # a cache without Length_range at all
+  pep_all$Length_range <- NULL
+  expect_true(.check_length_window(pep_all, c(12, 25)))
+})
+
 test_that("report_setup() works on a partial params list and names a missing cache", {
   d <- tempfile("nocache_"); dir.create(d)
   on.exit(unlink(d, recursive = TRUE), add = TRUE)

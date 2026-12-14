@@ -32,11 +32,12 @@ LC-MS search output (FragPipe psm.tsv, DIA-NN report.tsv, PEAKS peptide.csv)
 pep_all  — unified long-format peptide table
       │
       ▼
-inst/rmarkdown/templates/00_mhc_report/skeleton/skeleton.Rmd
+01_mhc_overview (+ the focused 02_prot_all, 03_lcms_qc, 04_pepchem, 05_quant_stats)
       │   rendered via run_howmahico_report() — self-contained interactive HTML
-      │   (ID counts, replicate/condition overlaps, size & charge distributions,
-      │    RT/ion-mobility/m_z "pseudochromatograms", Area correlation & %CV,
-      │    Score/ppm QC, sequence motifs, PTM profile)
+      │   (red flags, ID counts, size & charge distributions, quality score,
+      │    replicate/condition overlaps, Area correlation & %CV, sequence
+      │    motifs, PTM profile; RT/ion mobility/m_z, proteins, peptide
+      │    chemistry and differential abundance in the focused reports)
       ▼
 csv / xlsx result tables  +  optional PNG figure exports
 ```
@@ -50,7 +51,7 @@ conditions and replicates.
 | Folder | Contents |
 |---|---|
 | `R/` | Package source — 100+ exported functions (loaders, annotation, counting, statistics, plotting, export) plus the `run_howmahico_report()`/`derive_filtered_annotation()` entry points |
-| `inst/rmarkdown/templates/` | The parameterized Rmd report templates — `00_mhc_report` (all-in-one), `00_mhc_upsets`, and the main `01_mhc_overview` and the focused `02_prot_all`/`03_lcms_qc`/`04_pepchem`/`05_quant_stats` — packaged for `rmarkdown::draft()`/`run_howmahico_report()`. The focused reports set themselves up with `report_setup()`, so they can also be run chunk by chunk |
+| `inst/rmarkdown/templates/` | The parameterized Rmd report templates — the main `01_mhc_overview`, the focused `02_prot_all`/`03_lcms_qc`/`04_pepchem`/`05_quant_stats`, and the legacy, no-longer-maintained `00_mhc_report`/`00_mhc_upsets` — packaged for `rmarkdown::draft()`/`run_howmahico_report()`. The focused reports set themselves up with `report_setup()`, so they can also be run chunk by chunk |
 | `inst/scripts/` | The guided pipeline script handed out by `get_pipeline_script()` |
 | `vignettes/` | `vignette("howmahico")` — the narrated walkthrough |
 | `tests/testthat/` | testthat-edition-3 suite (hand-synthesized fixtures — never derived from real instrument data) |
@@ -143,7 +144,7 @@ side) and when only some rows matched (naming the dropped ones); pass
 **4. (Optional) Get a local copy of the report template to customise**
 
 ```r
-get_report_template("MyReport", template = "00_mhc_report")
+get_report_template("MyReport", template = "01_mhc_overview")
 ```
 
 **5. Render a report**
@@ -167,7 +168,7 @@ The full parameter reference is in the [Parameters](#parameters) section below.
 
 ```r
 run_howmahico_report(
-  template = "00_mhc_report",          # or "00_mhc_upsets"
+  template = "01_mhc_overview",        # the main report; see "The reports" below
   params = list(
     SampleSet        = "project_id",
     Provider         = "My Lab",      # "" prints a generic attribution
@@ -177,6 +178,7 @@ run_howmahico_report(
     AnnotationFile   = "sample_annotation.csv",
     Subset           = "dda_all",
     FolderData       = "2_data",
+    PepAllSource     = "build",       # parse the raw results here and cache pep_all
     FolderResults    = "3_results",
     FolderFigures    = "4_figures",
     # ProjectDir     = getwd(),   # set if rendering from a subdirectory
@@ -188,7 +190,7 @@ run_howmahico_report(
     PlotsSave        = FALSE,
     CsvSave          = FALSE
   ),
-  output_file = "01_report_main__hla1_dda_all.html"
+  output_file = "01_mhc_overview__hla1_dda_all.html"
 )
 ```
 
@@ -198,9 +200,9 @@ installed package and can be rendered from anywhere. One call renders one report
 loop with `derive_filtered_annotation()` for multi-subset batch runs (see the
 `\dontrun{}` example on `run_howmahico_report`).
 
-**Focused reports (instead of the all-in-one `00_mhc_report`)** — build the
-`pep_all` cache once with `build_pep_all()`, then render any subset of the
-smaller, purpose-focused templates against it (no re-parsing per report):
+**Several reports from one `pep_all`** — build the `pep_all` cache once with
+`build_pep_all()`, then render any of the reports against it (no re-parsing per
+report):
 
 ```r
 annot <- read_annot("1_documentation/sample_annotation.csv")
@@ -230,8 +232,8 @@ separate `build_pep_all()` call). So to render a single focused report directly
 from results, pass `PepAllSource = "build"` (plus `Software`, `AnnotationFile`,
 `FolderDocumentation`) and skip the `build_pep_all()` step above.
 
-`00_mhc_report` (all-in-one) and `00_mhc_upsets` are unchanged and still parse
-the raw files themselves.
+The legacy `00_mhc_report` has no `PepAllSource`: it always parses the raw
+files itself (see [Legacy reports](#legacy-reports-no-longer-maintained)).
 
 `05_quant_stats` compares peptide `Area` between Conditions (normalization, data
 completeness, PCA and clustered/unclustered heatmaps, then per-pair differential
@@ -249,19 +251,29 @@ under `<FolderResults>/<subset>/` and `<FolderFigures>/<subset>/`.
 
 | Template | What it gives you | Needs |
 |---|---|---|
-| `00_mhc_report` | All-in-one QC report: ID counts, overlaps, size/charge distributions, RT–ion-mobility–*m/z* distributions, Area correlation and %CV, Score/ppm QC, motifs, PTM profile | raw files (parses them itself) |
-| `00_mhc_upsets` | Overlap / UpSet plots only | `pep_all` cache |
 | `01_mhc_overview` | **Start here.** The main report, for both the biologist and the LC-MS expert: an at-a-glance summary with a plain-language list of red flags, identification counts (mean ± sd per Condition / BioReplicate / Sample), length and charge distributions, the per-sample immunopeptidomics quality score (0–100, traffic light, per-metric breakdown, cross-class contamination), replicate and Condition overlaps (UpSet, pairwise matrices), log2(Area) correlation and %CV, sequence motifs and PTM profile | cache |
 | `02_prot_all` | Protein level: source proteins per sample, ligands per protein, top source proteins, detection breadth, and any protein-level values the search engine reported | cache |
 | `03_lcms_qc` | RT / ion-mobility / *m/z* distributions, pseudochromatograms and pseudomobilograms, Score and mass-error QC | cache |
 | `04_pepchem` | Amino-acid composition, per-position residue frequency, and descriptors (GRAVY, pI, charge, …) compared between Conditions | cache |
 | `05_quant_stats` | Differential abundance between Conditions: normalization, completeness, PCA, clustered heatmap, volcano/MA, plus a presence/absence track for condition-exclusive ligands | cache; limma optional |
 
-The reports are independent — render only the ones you need. Before v0.27.0
-the content of `01_mhc_overview` was split over `01_id_counts`, `02_overlaps`,
-`04_quant`, `05_quality_score` and `09_overview`, and `02_prot_all`,
-`04_pepchem` and `05_quant_stats` were numbered `08`, `07` and `06`; the old
-names still work, with a deprecation warning.
+Start with `01_mhc_overview`; the others each go deeper into one topic. They all
+render against the same `pep_all` cache (or a saved `pep_all.rda`, via
+`PepAllSource = "rda"`), so render only the ones you need. Report names from
+before v0.27.0 still render, with a deprecation warning (see the
+[changelog](NEWS.md)).
+
+### Legacy reports (no longer maintained)
+
+| Template | What it gives you | Needs |
+|---|---|---|
+| `00_mhc_report` | All-in-one QC report: ID counts, overlaps, size/charge distributions, RT–ion-mobility–*m/z* distributions, Area correlation and %CV, Score/ppm QC, motifs, PTM profile | raw files (parses them itself) |
+| `00_mhc_upsets` | Overlap / UpSet plots only | `pep_all` cache |
+
+These two are kept, frozen, for backward compatibility: they still render, but
+they get no new features or fixes. Their content is covered by
+`01_mhc_overview` (and `03_lcms_qc` for the RT / ion-mobility / *m/z* views);
+use those instead.
 
 ## Parameters
 
@@ -329,7 +341,7 @@ anywhere.
 | Param | Purpose |
 |---|---|
 | `PeptideSet` | `"selected"` or `"all"` |
-| `PropertySet` | `core` (Length, GRAVY, pI, Charge) or `extended` (+ MW, Boman, hydrophobic moment, instability/aliphatic index, AA class fractions) |
+| `PropertySet` | `core` (Length, GRAVY, pI, Charge) or `extended` (+ MW, hydrophobic moment, instability/aliphatic index, AA class fractions) |
 | `MotifLength` | Length used for the per-position frequency map: `"auto"` (modal) or an integer |
 | `TerminalPositions` | Comma-separated positions profiled across all lengths; negative counts from the C-terminus |
 | `ChargePh` | pH for the net-charge descriptor |

@@ -236,9 +236,11 @@ for (tmpl in focused) {
   )
 }
 
-# --- 5b. The all-in-one report (optional) ------------------------------------
-# 00_mhc_report covers most of the above in a single document and parses the raw
-# files itself, so it does not use the cache (and ignores PepAllSource).
+# --- 5b. The legacy all-in-one report (optional) -----------------------------
+# 00_mhc_report is a legacy report, kept for backward compatibility but no longer
+# maintained (no new features or fixes): prefer 01_mhc_overview above. It covers
+# most of the above in a single document and parses the raw files itself, so it
+# does not use the cache (and ignores PepAllSource).
 #
 # run_howmahico_report(
 #   template    = "00_mhc_report",

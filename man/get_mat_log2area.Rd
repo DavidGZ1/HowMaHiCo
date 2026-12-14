@@ -22,7 +22,11 @@ averaged (\code{na.rm = TRUE}).}
 A numeric matrix with \code{NA}s preserved, rows named by \code{row} and
 columns ordered by the factor levels of \code{col}. When no \code{row} has a single
 non-missing \code{Log2Area} (all Areas absent or zero), a \verb{0 x n} matrix with the
-expected column names is returned with a warning.
+expected column names is returned with a warning. Otherwise, levels of \code{col}
+with no row left after the phantom-ID filter (e.g. a sample with no
+peptide inside the \code{pep_short} length window, or whose only peptides have a
+missing \code{Log2Area} in every level) are dropped from the columns with a
+warning naming them.
 }
 \description{
 Pivots \code{input} to a wide \code{row} × \code{col} matrix of (mean, if needed)

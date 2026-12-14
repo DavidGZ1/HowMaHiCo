@@ -7,7 +7,8 @@ reference:
 - title: Render reports
   desc: >
     Entry points that build the cached pep_all table and render the parameterized
-    QC report templates (00_mhc_report all-in-one, or the focused 01-07 reports)
+    QC report templates (the main 01_mhc_overview and the focused 02-05 reports;
+    00_mhc_report and 00_mhc_upsets are legacy)
   contents:
   - build_pep_all
   - run_howmahico_report

@@ -87,6 +87,13 @@ report_setup <- function(params, envir = parent.frame()) {
   check_output_exists(p$FolderResults, overwrite = p$ResultsOverwrite)
 
   pep_all <- .report_load_pep_all(p, file_rda, shortpep_range)
+  # a pre-built pep_all carries the length window it was built with in its
+  # Length_range labels; a different window here would split pep_short and
+  # Length_range inconsistently (and miss the colour keys), so stop instead
+  if (p$PepAllSource %in% c("cached", "rda"))
+    .check_length_window(pep_all, shortpep_range,
+                         source = if (p$PepAllSource == "rda") p$PepAllFile else file_rda,
+                         mhcclass = p$MHCclass)
 
   pep_short <- dplyr::filter(pep_all, Length >= shortpep_range[1],
                              Length <= shortpep_range[2])
@@ -140,6 +147,34 @@ report_setup <- function(params, envir = parent.frame()) {
   }
   if (!nzchar(params$PepAllSource)) params$PepAllSource <- "cached"
   params
+}
+
+# Stop when a pre-built pep_all was built with a different length window than
+# the one the report derives from MHCclass / ShortPeptideLength*. The window a
+# cache was built with is read from its Length_range label ("8 to 13 AAs"),
+# which every parser writes; with no such label (no peptide in the window, or a
+# cache without Length_range) there is nothing to compare and it returns quietly.
+.check_length_window <- function(pep_all, shortpep_range, source = "pep_all",
+                                 mhcclass = NULL) {
+  if (!"Length_range" %in% names(pep_all)) return(invisible(TRUE))
+  labels <- unique(as.character(pep_all$Length_range))
+  if (is.factor(pep_all$Length_range))
+    labels <- union(levels(pep_all$Length_range), labels)
+  built <- grep("^[0-9]+ to [0-9]+ AAs$", labels, value = TRUE)
+  expected <- paste0(shortpep_range[1], " to ", shortpep_range[2], " AAs")
+  if (length(built) == 0 || expected %in% built) return(invisible(TRUE))
+
+  built_range <- as.numeric(regmatches(built[1], gregexpr("[0-9]+", built[1]))[[1]])
+  origin <- if (!is.null(mhcclass) && mhcclass %in% mhc_classes())
+    paste0("MHCclass = '", mhcclass, "'") else
+    "ShortPeptideLengthMin/Max"
+  stop("The pep_all in '", source, "' was built with the length window ",
+       built[1], ", but this report uses ", expected, " (from ", origin, ").\n",
+       "Either rebuild the cache with build_pep_all(..., shortpep_range = c(",
+       shortpep_range[1], ", ", shortpep_range[2], ")), render with ",
+       "PepAllSource = 'build', or set MHCclass / ShortPeptideLengthMin/Max to ",
+       "match the cache (", built_range[1], " to ", built_range[2], ").",
+       call. = FALSE)
 }
 
 # Load or build pep_all according to params$PepAllSource.

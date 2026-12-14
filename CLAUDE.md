@@ -7,7 +7,20 @@ RMarkdown reporting pipeline that ingests LC-MS search-engine output (FragPipe, 
 PEAKS), normalizes it into one unified long-format table (`pep_all`), and renders
 self-contained interactive HTML QC reports plus csv/xlsx/png result exports.
 
-**Current version: 0.28.2** — Phases 1–6 of the package conversion are complete.
+**Current version: 0.29.0** — Phases 1–6 of the package conversion are complete.
+v0.29.0: **Boman index removed** from `peptide_properties()` /
+`pepchem_properties("extended")` / `pepchem_glossary()` / `04_pepchem` (its
+"protein-binding potential" reading is easily confused with MHC binding);
+`report_setup()` **stops on a length-window mismatch** between a pre-built
+`pep_all` (its `Length_range` label, e.g. `"8 to 13 AAs"`) and the window from
+`MHCclass`/`ShortPeptideLength*` (internal `.check_length_window()`, `cached`/`rda`
+only; a cache with no in-window peptide has no label and is not checked);
+`get_report_template()` validates/aliases the template name and defaults to
+`01_mhc_overview`; the docs list `00_mhc_report`/`00_mhc_upsets` as **legacy, no
+longer maintained**, and the README quick-start renders `01_mhc_overview`.
+v0.28.3: `get_mat_log2area()` drops `col` levels with no quantified peptide (e.g.
+a sample with nothing inside the `pep_short` window) with a warning naming them,
+instead of aborting in `select(all_of(levels))`.
 v0.28.2 hides quality-score metrics that are `NA` for every sample (depth metrics
 in `default` mode, DIA RT/IM errors for FragPipe/PEAKS, `ppm` for DIA-NN) from the
 `01_mhc_overview` heatmap (`plot_quality_heatmap(drop_all_na = TRUE)`) and
@@ -249,7 +262,7 @@ v0.16.0 added the **peptide-chemistry report `07_pepchem`** and its engine
 `R/pepchem.R` — the first part of HowMaHiCo that describes what the ligands are
 *made of* rather than which they are. `pepchem_by_sample()` reduces `pep_all` to
 its distinct `Sequence` per `Sample` and attaches the descriptors from
-`peptide_properties()` (`GRAVY`, `pI`, `Charge`, `MW`, `Boman`,
+`peptide_properties()` (`GRAVY`, `pI`, `Charge`, `MW`, `Boman` (removed in v0.29.0),
 `HydrophobicMoment`, `InstabilityIndex`, `AliphaticIndex` + `frac_*` amino-acid
 class fractions), computed **once over the unique sequences**; `aa_composition()`
 and `aa_position_frequency()` give the position-independent and per-position
@@ -487,7 +500,7 @@ is not a dependency (no `Imports`/`Remotes:` entry anywhere: CI/Docker/installs)
 | Folder | Contents |
 |---|---|
 | `R/` | Package source: all exported functions (100+) + internal helpers |
-| `inst/rmarkdown/templates/` | `00_mhc_report/`, `00_mhc_upsets/` (frozen all-in-one reports), the main `01_mhc_overview/`, and the focused `02_prot_all/`, `03_lcms_qc/`, `04_pepchem/`, `05_quant_stats/` skeleton Rmds (+ the shared child `inst/rmarkdown/shared/glossary.Rmd`; setup is `report_setup()`) |
+| `inst/rmarkdown/templates/` | `00_mhc_report/`, `00_mhc_upsets/` (frozen legacy reports, no longer maintained), the main `01_mhc_overview/`, and the focused `02_prot_all/`, `03_lcms_qc/`, `04_pepchem/`, `05_quant_stats/` skeleton Rmds (+ the shared child `inst/rmarkdown/shared/glossary.Rmd`; setup is `report_setup()`) |
 | `inst/scripts/` | `howmahico_pipeline.R` — the guided, runnable walkthrough handed out by `get_pipeline_script()` |
 | `vignettes/` | `howmahico.Rmd` — the narrated walkthrough (`vignette("howmahico")`) |
 | `inst/extdata/sim_fragpipe_dda/`, `inst/extdata/sim_peaks_xpro/` | Simulated search output (+ their annotation CSVs) used by the end-to-end tests and by `get_pipeline_script()`'s demo mode |
@@ -765,7 +778,7 @@ didn't need (they hardcoded `1_documentation/`):
 | `FolderData` / `FolderResults` / `FolderFigures` | **Absolute** (or render-time-cwd-relative) paths for cached `pep_all` input / csv+xlsx output / png output |
 | `PepAllSource` | **Focused reports only** (the `01`–`05` templates, via `report_setup()`): how to obtain `pep_all` — `"cached"` (default; load `<Subset>_pep_all.rda` from `FolderData`), `"rda"` (load `PepAllFile`), or `"build"` (parse the raw search output via `build_pep_all()` and write the cache). The two `00_*` all-in-one reports ignore this (they always build / load their own way). |
 | `PeptideSet` / `QuantFeature` / `QuantUnit` / `MinReplicates` / `NormMethod` / `ImputeMethod` / `StatMethod` / `BlockVar` / `FdrCutoff` / `Log2FcCutoff` / `MinDetectExclusive` / `TopNHeatmap` / `HeatmapClusters` / `PermutationTest` | **`05_quant_stats` only**: which peptides to analyse (`"selected"` = `pep_short`, or `"all"`), the matrix rows (`Peptide` default \| `Sequence` \| `PeptideID` \| `ProteinFirst`) and columns (`BioReplicate` default \| `Sample` \| `Condition`), the filtering cut-off (default 2 units in ≥1 Condition), normalization (`median` default \| `quantile` \| `cyclicloess` \| `scale` \| `none`), imputation (`none` default \| `minprob` \| `mindet`), test (`limma` default \| `ttest`), an optional `limma::duplicateCorrelation` blocking column, the significance cut-offs, the detection-count rule for condition-exclusive features, the heatmap feature count, and whether to run the PERMANOVA permutation test. |
-| `PeptideSet` / `PropertySet` / `MotifLength` / `TerminalPositions` / `ChargePh` / `MinPeptidesSample` / `FdrCutoff` | **`04_pepchem` only**: which peptides to analyse (`"selected"` = `pep_short`, or `"all"`), the descriptor set (`core` = Length/GRAVY/pI/Charge \| `extended` adds MW, Boman, hydrophobic moment, instability + aliphatic index and the `frac_*` class fractions — see `pepchem_properties()`), the peptide length used for the per-position frequency map (`"auto"` = modal length, or an integer), the comma-separated positions profiled across all lengths (negative counts from the C-terminus), the pH of the net-charge descriptor, the unique-sequence count below which a sample is flagged as noisy, and the BH significance cut-off. |
+| `PeptideSet` / `PropertySet` / `MotifLength` / `TerminalPositions` / `ChargePh` / `MinPeptidesSample` / `FdrCutoff` | **`04_pepchem` only**: which peptides to analyse (`"selected"` = `pep_short`, or `"all"`), the descriptor set (`core` = Length/GRAVY/pI/Charge \| `extended` adds MW, hydrophobic moment, instability + aliphatic index and the `frac_*` class fractions — see `pepchem_properties()`), the peptide length used for the per-position frequency map (`"auto"` = modal length, or an integer), the comma-separated positions profiled across all lengths (negative counts from the C-terminus), the pH of the net-charge descriptor, the unique-sequence count below which a sample is flagged as noisy, and the BH significance cut-off. |
 | `Provider` | Organisation/person that produced the report, printed in the header via `provider_line()`. Default `""` prints a generic attribution naming no organisation. Declared by all seven templates. |
 | `PeptideSet` / `ProteinFeature` / `MultiMapping` / `TopNProteins` / `MinPeptidesProtein` | **`02_prot_all` only**: which peptides to condense, the protein grouping column (`ProteinFirst` default \| `GeneFirst` \| `Accession`), how a multi-mapping ligand is counted (`leading` default \| `all`), and the size/threshold of the source-protein ranking. |
 | `QCColumn` / `ThresholdMode` | **`01_mhc_overview` only**: `QCColumn` is the annotation column flagging QC controls (default `"QC"`; empty disables QC tagging); `ThresholdMode` is `"default"` (literature thresholds) or `"qc_relative"` (calibrate from the QC samples). |

@@ -116,6 +116,30 @@ test_that("get_mat_log2area survives a dataset where every Area is zero", {
   expect_equal(colnames(mat_ok), levels(make_pep_all()$Sample))
 })
 
+test_that("get_mat_log2area drops col levels with no quantified peptide, with a warning", {
+  # e.g. pep_short where a sample has no peptide inside the length window: the
+  # level is still declared but has no row, so pivot_wider() makes no column for
+  # it and select(all_of(levels)) used to abort
+  pep_all <- make_pep_all()
+  pep_empty <- pep_all[pep_all$Sample != "MM_1", ] # MM_1 stays a level
+  expect_true("MM_1" %in% levels(pep_empty$Sample))
+
+  expect_warning(mat <- get_mat_log2area(pep_empty, PeptideID, Sample),
+                 "dropping Sample level\\(s\\).*MM_1")
+  expect_false("MM_1" %in% colnames(mat))
+  expect_equal(colnames(mat), setdiff(levels(pep_all$Sample), "MM_1"))
+
+  # a level whose only rows are phantom IDs (no non-missing Log2Area anywhere)
+  pep_na <- pep_all
+  pep_na$Log2Area[pep_na$Sample == "MM_1"] <- NA_real_
+  pep_na <- pep_na[!(pep_na$Sample != "MM_1" & pep_na$Sequence == "GILGFVFTL"), ]
+  expect_warning(mat_na <- get_mat_log2area(pep_na, PeptideID, Sample), "MM_1")
+  expect_false("MM_1" %in% colnames(mat_na))
+
+  # the normal path raises no warning
+  expect_no_warning(get_mat_log2area(pep_all, PeptideID, Sample))
+})
+
 test_that("get_charge_group reads the charge from a factor label, not its level code", {
   # pep_all$Charge is a factor of "+ n" labels; as.numeric() on it returns
   # level CODES, so a dataset with no 1+ read 2+ as 1+ (and 3+ as 2+)

@@ -932,7 +932,7 @@ pep_overlap |>  kable() |> kable_paper("hover", full_width = F) |>
 
 Pearson correlation using pairwise complete-observations
 
-```{r corr-log2area-data, echo=FALSE, message=FALSE, warning=FALSE}
+```{r corr-log2area-data, echo=FALSE, message=FALSE, warning=TRUE}
 # Get Log2Area matrices; NAs are kept as NA; mean is calculated if needed
 ## all peptides
 pep_all_log2area_tr  <- get_mat_log2area(pep_all, PeptideID, Sample)

@@ -16,8 +16,8 @@ run_howmahico_report(
 \arguments{
 \item{template}{Which report template to render. \code{"00_mhc_report"} is the
 all-in-one QC report (it parses the raw search files itself) and
-\code{"00_mhc_upsets"} its per-sample overlap/UpSet companion; both are kept
-frozen for backward compatibility. The other templates render against a
+\code{"00_mhc_upsets"} its per-sample overlap/UpSet companion; both are legacy
+reports, kept frozen for backward compatibility and no longer maintained. The other templates render against a
 \code{pep_all} cache built once by \code{\link[=build_pep_all]{build_pep_all()}} (or by \verb{00_mhc_report}):
 \code{"01_mhc_overview"} (the main report: at-a-glance summary and red flags,
 identification counts and size distributions, the per-sample quality
