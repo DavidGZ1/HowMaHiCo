@@ -74,8 +74,11 @@ read_diann_batch <- function(folder = NULL, annotation = NULL, files = NULL,
               paste(file_paths[!found], collapse = ", "))
     file_paths   <- file_paths[found]
     sample_names <- basename(dirname(file_paths))
+    .stop_if_no_files(file_paths, "report.tsv",
+                      how = "None of the paths given in 'files' exists.")
   } else if (!is.null(annotation)) {
     if (is.null(folder)) stop("'folder' must be provided when 'annotation' is supplied")
+    .stop_if_missing_dir(folder, "Data folder", "Check the FolderData param (folder_data in build_pep_all()).")
     sample_fps <- unique(as.character(annotation$Sample_fp))
     file_paths  <- file.path(folder, sample_fps, "report.tsv")
     missing     <- !file.exists(file_paths)
@@ -84,11 +87,16 @@ read_diann_batch <- function(folder = NULL, annotation = NULL, files = NULL,
               paste(sample_fps[missing], collapse = ", "))
     file_paths   <- file_paths[!missing]
     sample_names <- sample_fps[!missing]
+    .stop_if_no_files(file_paths, "report.tsv", folder,
+                      how = paste0("Looked for <folder>/<Sample_fp>/report.tsv for the annotation's ",
+                                   "Sample_fp (Sample_folder) values: ", .example_values(sample_fps)))
   } else {
     if (is.null(folder)) stop("'folder' must be provided when 'annotation' and 'files' are both NULL")
+    .stop_if_missing_dir(folder, "Data folder", "Check the FolderData param (folder_data in build_pep_all()).")
     files_data_all <- list.files(folder, recursive = TRUE)
     file_paths   <- file.path(folder, files_data_all[grepl("report.tsv", files_data_all, fixed = TRUE)])
     sample_names <- stringr::str_match(file_paths, "[/]\\s*(.*?)\\s*[/]report.tsv")[, 2]
+    .stop_if_no_files(file_paths, "report.tsv", folder, how = "Scanned the folder recursively.")
   }
 
   psm_raw_list <- lapply(seq_along(file_paths), function(x){

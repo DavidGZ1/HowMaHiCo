@@ -720,7 +720,10 @@ plot_charge_proportions <- function(input, variable, label_size = 3){
 #' @param label_size Text size for the "n = ..." annotation (`stat_summary`);
 #'   mirrors the report's `PlotTextLabelSize` param.
 #'
-#' @return A ggplot2 violin/boxplot figure.
+#' @return A ggplot2 violin/boxplot figure, or `NULL` with a warning when
+#'   `input` holds no finite `Area_CV` (no peptide quantified in at least two
+#'   replicates of any group, e.g. the selected-length peptides of a sparse
+#'   dataset).
 #'
 #' @export
 #'
@@ -729,6 +732,11 @@ plot_charge_proportions <- function(input, variable, label_size = 3){
 #' plot_violin_areacv(summarise_area(pep_all, Condition), Condition)
 #' }
 plot_violin_areacv <- function(input, by, label_size = 3){
+  if (!any(is.finite(input$Area_CV))) {
+    warning("plot_violin_areacv(): no peptide quantified in at least two replicates ",
+            "of any group, so there is no Area %CV to plot.", call. = FALSE)
+    return(NULL)
+  }
   ## get ylim
   cv_ylim <- ceiling(max(input$Area_CV, na.rm = TRUE) * 12) / 10
   ## plot

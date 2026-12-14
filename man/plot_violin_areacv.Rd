@@ -15,7 +15,10 @@ plot_violin_areacv(input, by, label_size = 3)
 mirrors the report's \code{PlotTextLabelSize} param.}
 }
 \value{
-A ggplot2 violin/boxplot figure.
+A ggplot2 violin/boxplot figure, or \code{NULL} with a warning when
+\code{input} holds no finite \code{Area_CV} (no peptide quantified in at least two
+replicates of any group, e.g. the selected-length peptides of a sparse
+dataset).
 }
 \description{
 Plots the table produced by \code{\link[=summarise_area]{summarise_area()}} as violin/boxplot pairs per

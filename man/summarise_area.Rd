@@ -11,12 +11,18 @@ summarise_area(input, by)
 \code{Charge}, \code{Area} columns.}
 
 \item{by}{Additional grouping variable (e.g. \code{Condition}, \code{BioReplicate}),
-used with tidy evaluation.}
+used with tidy evaluation.
+
+An \code{Area} of 0 (or below) is treated as missing, as the loaders do
+for \code{Log2Area}: it is not counted in \code{Count} and does not enter the
+mean, sd or CV. Counting it as a measurement would make one replicate at 0
+inflate the CV of an otherwise reproducible peptide.}
 }
 \value{
 A data frame with one row per \code{Accession}/\code{Peptide}/\code{Charge}/\code{by}
-group and columns \code{Count}, \code{Area_mean}, \code{Area_sd}, \code{Area_CV},
-\code{Area_CV_perc}.
+group and columns \code{Count} (replicates with an \code{Area} > 0), \code{Area_mean},
+\code{Area_sd}, \code{Area_CV}, \code{Area_CV_perc}. The CV is \code{NA} for a group with fewer
+than two quantified replicates.
 }
 \description{
 Per-peptide Area mean/sd/\%CV summary by group

@@ -60,8 +60,10 @@ read_custom_batch <- function(folder = NULL, annotation = NULL, files = NULL,
     }
     file_paths   <- file_paths[found]
     sample_names <- basename(dirname(file_paths))
+    .stop_if_no_files(file_paths, file, how = "None of the paths given in 'files' exists.")
   } else if (!is.null(annotation)) {
     if (is.null(folder)) stop("'folder' must be provided when 'annotation' is supplied")
+    .stop_if_missing_dir(folder, "Data folder", "Check the FolderData param (folder_data in build_pep_all()).")
     sample_fps  <- unique(as.character(annotation$Sample_fp))
     file_paths  <- file.path(folder, sample_fps, file)
     missing     <- !file.exists(file_paths)
@@ -71,12 +73,19 @@ read_custom_batch <- function(folder = NULL, annotation = NULL, files = NULL,
     }
     file_paths   <- file_paths[!missing]
     sample_names <- sample_fps[!missing]
+    .stop_if_no_files(file_paths, file, folder,
+                      how = paste0("Looked for <folder>/<Sample_fp>/", file, " (the dictionary's ",
+                                   "read$file) for the annotation's Sample_fp (Sample_folder) ",
+                                   "values: ", .example_values(sample_fps)))
   } else {
     if (is.null(folder)) stop("'folder' must be provided when 'annotation' and 'files' are both NULL")
+    .stop_if_missing_dir(folder, "Data folder", "Check the FolderData param (folder_data in build_pep_all()).")
     all_files    <- list.files(folder, recursive = TRUE)
     hit          <- basename(all_files) == file
     file_paths   <- file.path(folder, all_files[hit])
     sample_names <- basename(dirname(file_paths))
+    .stop_if_no_files(file_paths, file, folder,
+                      how = "Scanned the folder recursively (file name from the dictionary's read$file).")
   }
 
   raw_list <- lapply(seq_along(file_paths), function(i) {

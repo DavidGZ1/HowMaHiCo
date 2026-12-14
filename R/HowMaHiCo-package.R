@@ -22,6 +22,7 @@ NULL
 utils::globalVariables(c(
   ".", "..density..",
   "xend", "yend", "label", # plot_quant_heatmap()'s dendrogram/cluster layers
+  ".area", # summarise_area()'s Area > 0 helper column
   "Accession", "AccessionFirst", "All.Mapped.Genes", "All.Mapped.Proteins",
   "Area", "Area_CV", "Area_mean", "Area_sd", "Assigned_Modifications",
   "Average", "Averagine",
