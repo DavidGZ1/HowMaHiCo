@@ -66,6 +66,22 @@ test_that("summarise_area computes per-group Area mean/sd/CV with CV_perc = CV *
   expect_equal(out$Area_CV_perc, out$Area_CV * 100)
 })
 
+test_that("summarise_area treats an Area of 0 as not quantified", {
+  # AAAVAAAAL is seen in JY_1 and JY_2 (both JY_tissue); with JY_2 at 0 it used
+  # to count as 2 replicates with a CV of ~141 %
+  pep_all <- make_pep_all()
+  pep_all$Area[pep_all$Sample == "JY_2"] <- 0
+  out <- summarise_area(pep_all, Condition)
+  row <- out[out$Condition == "JY_tissue" & out$Peptide == "AAAVAAAAL", ]
+  expect_equal(row$Count, 1L)
+  expect_equal(row$Area_mean, 12000)
+  expect_true(is.na(row$Area_CV))
+  # a reproducible peptide is unaffected
+  row_ok <- out[out$Condition == "JY_plasma" & out$Peptide == "SIINFEKL", ]
+  expect_equal(row_ok$Count, 2L)
+  expect_equal(row_ok$Area_CV, sd(c(15000, 14000)) / mean(c(15000, 14000)))
+})
+
 test_that("list_sequences returns one non-empty character vector per group level", {
   pep_all <- make_pep_all()
   out <- list_sequences(pep_all, "Condition")

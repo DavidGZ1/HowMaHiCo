@@ -205,9 +205,9 @@ loop with `derive_filtered_annotation()` for multi-subset batch runs (see the
 report):
 
 ```r
-annot <- read_annot("1_documentation/sample_annotation.csv")
 build_pep_all(software = "fragpipe_dda_combined", folder_data = "2_data",
-              annotation = annot, shortpep_range = c(8, 13),
+              annotation = "1_documentation/sample_annotation.csv",
+              shortpep_range = c(8, 13),
               file_rda = "2_data/dda_all_pep_all.rda")
 
 for (tmpl in c("01_mhc_overview",  # main report: overview + red flags, counts, quality

@@ -7,7 +7,16 @@ RMarkdown reporting pipeline that ingests LC-MS search-engine output (FragPipe, 
 PEAKS), normalizes it into one unified long-format table (`pep_all`), and renders
 self-contained interactive HTML QC reports plus csv/xlsx/png result exports.
 
-**Current version: 0.29.0** — Phases 1–6 of the package conversion are complete.
+**Current version: 0.30.0** — Phases 1–6 of the package conversion are complete.
+v0.30.0: `summarise_area()` treats `Area` 0 as not quantified (CV no longer
+inflated by a zero replicate); `plot_violin_areacv()` returns `NULL` + warning
+with no finite CV and `01_mhc_overview` builds its four %CV violins
+independently; "Total by Condition"/"Total by Sample" merged into one "Total by
+length range" section with Condition / BioReplicate / Sample tabs
+(`counts_size_biorep` is new); missing-input errors via the internal
+`.stop_if_missing_file()` / `.stop_if_missing_dir()` / `.stop_if_no_files()`
+(`R/checks.R`) in `read_annot()`, the four batch readers and `get_annot_*()`;
+`build_pep_all(annotation = )` accepts the annotation CSV path.
 v0.29.0: **Boman index removed** from `peptide_properties()` /
 `pepchem_properties("extended")` / `pepchem_glossary()` / `04_pepchem` (its
 "protein-binding potential" reading is easily confused with MHC binding);

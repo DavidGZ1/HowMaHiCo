@@ -177,7 +177,7 @@ file_rda <- file.path(CONFIG$FolderData, paste0(subset_prefix, "pep_all.rda"))
 pep_all <- build_pep_all(
   software       = CONFIG$Software,
   folder_data    = CONFIG$FolderData,
-  annotation     = annot,
+  annotation     = annot_path,   # the CSV path (the data frame `annot` works too)
   shortpep_range = mhc_length_window(CONFIG$MHCclass),
   instrument     = CONFIG$Instrument,
   test_mode      = FALSE,   # TRUE keeps ~100 rows per run, for a fast dry run

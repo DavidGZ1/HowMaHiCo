@@ -207,6 +207,7 @@ read_peaks_batch <- function(folder = NULL, annotation = NULL, files = NULL,
     paths_to_read <- files
   } else {
     if (is.null(folder)) stop("'folder' must be provided when 'files' is NULL")
+    .stop_if_missing_dir(folder, "PEAKS export folder", "Check the FolderData param (folder_data in build_pep_all()).")
     files_peaks <- get_dirs_index_peaks(folder)
     files_peaks_data <- files_peaks[files_peaks$QC == FALSE, ]
     if (!is.null(annotation)) {
@@ -232,6 +233,11 @@ read_peaks_batch <- function(folder = NULL, annotation = NULL, files = NULL,
                 folder, "': ", paste(dropped, collapse = ", "))
     }
     paths_to_read <- unique(files_peaks_data$path_full)
+    if (length(paths_to_read) == 0)
+      stop("No PEAKS result folder (<project>_PEAKS_<nn>, non-QC) found under '", folder,
+           "'.", .input_location(folder,
+             "Point FolderData at the PEAKS export root that holds the result subfolders."),
+           call. = FALSE)
   }
 
   lapply(paths_to_read, function(x) {

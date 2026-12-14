@@ -34,6 +34,7 @@
 #' read_annot(file.path("1_documentation", params$AnnotationFile))
 #' }
 read_annot <- function(file_annot){
+  .stop_if_missing_file(file_annot, "Annotation file", "Check the FolderDocumentation and AnnotationFile params (or the path given to read_annot()).")
   annot <- read.csv(file_annot) |>
     dplyr::mutate(dplyr::across(dplyr::any_of("Source_file"), ~ gsub(".d|.raw", "", .x)))
 
@@ -128,8 +129,10 @@ print_annot <- function(input){
 #' get_annot_fragpipe("2_data")
 #' }
 get_annot_fragpipe <- function(dir_data){
+  .stop_if_missing_dir(dir_data, "Data folder")
   data_files <- list.files(dir_data, recursive = TRUE)
   psm_files <- data_files[grepl("psm.tsv", data_files)]
+  .stop_if_no_files(psm_files, "psm.tsv", dir_data, how = "Scanned the folder recursively.")
   output_list <-
     sapply(psm_files, USE.NAMES = TRUE, simplify = FALSE, function(x){
       input <- paste0(dir_data, "/", x)
@@ -166,8 +169,10 @@ get_annot_fragpipe <- function(dir_data){
 #' get_annot_diann("2_data")
 #' }
 get_annot_diann <- function(dir_data){
+  .stop_if_missing_dir(dir_data, "Data folder")
   data_files <- list.files(dir_data, recursive = TRUE)
   diann_files <- data_files[grepl("report.tsv", data_files)]
+  .stop_if_no_files(diann_files, "report.tsv", dir_data, how = "Scanned the folder recursively.")
   output_list <- sapply(diann_files, USE.NAMES = TRUE, simplify = FALSE, function(x){
     input <- paste0(dir_data, "/", x)
     readr::read_tsv(input, col_select = "Run", show_col_types = FALSE, progress = FALSE) |>
@@ -214,6 +219,7 @@ get_annot_diann <- function(dir_data){
 #' get_annot_peaks("2_data/peaks_export")
 #' }
 get_annot_peaks <- function(dir_data, drop_qc = TRUE){
+  .stop_if_missing_dir(dir_data, "PEAKS export folder")
   index <- get_dirs_index_peaks(dir_data)
   if (drop_qc) index <- index[!index$QC, , drop = FALSE]
   if (nrow(index) == 0)

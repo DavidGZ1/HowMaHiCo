@@ -78,6 +78,15 @@ test_that("plot_violin_areacv builds a violin/boxplot of Area %CV by group", {
   suppressWarnings(expect_s3_class(plot_violin_areacv(areacv, Condition), "gg"))
 })
 
+test_that("plot_violin_areacv returns NULL with a warning when there is no CV", {
+  # e.g. the selected peptides of a sparse dataset: no peptide quantified in
+  # two replicates; this used to fail in seq() with "'to' must be a finite number"
+  areacv <- summarise_area(make_pep_all(), Condition)
+  areacv <- areacv[is.na(areacv$Area_CV), ]
+  expect_warning(p <- plot_violin_areacv(areacv, Condition), "no Area %CV")
+  expect_null(p)
+})
+
 test_that("plot_count_mean_sd builds a mean +/- sd bar chart per Condition and per BioReplicate", {
   # counts_size-shaped table: one row per Condition x BioReplicate x Length_range
   counts_size <- data.frame(

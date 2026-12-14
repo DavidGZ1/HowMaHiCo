@@ -99,9 +99,9 @@ run_howmahico_report(
 
 # Focused-report framework: build the pep_all cache once, then render any
 # subset of the focused reports against it (no re-parsing per report).
-annot <- read_annot("1_documentation/sample_annotation_dda_all.csv")
 build_pep_all(software = "fragpipe_dda_combined", folder_data = "2_data",
-              annotation = annot, shortpep_range = c(8, 13),
+              annotation = "1_documentation/sample_annotation_dda_all.csv",
+              shortpep_range = c(8, 13),
               file_rda = "2_data/dda_all_pep_all.rda")
 focused_params <- list(SampleSet = "MEGF_035", Subset = "dda_all",
                        FolderData = "2_data", FolderResults = "3_results",

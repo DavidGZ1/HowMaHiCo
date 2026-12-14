@@ -15,8 +15,9 @@
 #'   through the dictionary-driven parser (see `dictionary`).
 #' @param folder_data Path to the folder holding the per-sample search output
 #'   (the report's `FolderData`).
-#' @param annotation Annotation data frame (e.g. from [read_annot()]); used to
-#'   restrict the batch read to annotated samples and to join sample metadata.
+#' @param annotation Path to the annotation CSV (read with [read_annot()]),
+#'   or an annotation data frame already read with it. Used to restrict the
+#'   batch read to annotated samples and to join sample metadata.
 #' @param shortpep_range Length-2 numeric vector `c(min, max)`; the
 #'   biologically expected ligand-length window, forwarded to the `parse_*()`
 #'   step to set `Length_range`.
@@ -41,11 +42,10 @@
 #'
 #' @examples
 #' \dontrun{
-#' annot <- read_annot("1_documentation/sample_annotation_dda_all.csv")
 #' build_pep_all(
 #'   software       = "fragpipe_dda_combined",
 #'   folder_data    = "2_data",
-#'   annotation     = annot,
+#'   annotation     = "1_documentation/sample_annotation_dda_all.csv",
 #'   shortpep_range = c(8, 13),
 #'   file_rda       = "2_data/dda_all_pep_all.rda"
 #' )
@@ -55,6 +55,9 @@
 build_pep_all <- function(software, folder_data, annotation,
                           shortpep_range = c(8, 13), instrument = "tims_tof",
                           test_mode = FALSE, file_rda = NULL, dictionary = NULL) {
+  # a path is read here (read_annot() errors clearly on a missing file); a data
+  # frame is taken as already read
+  if (is.character(annotation)) annotation <- read_annot(annotation)
   if (grepl("fragpipe_dda", software)) {
     annot_mode <- if (grepl("combined", software)) {
       "combined_file"

@@ -46,3 +46,20 @@ test_that("build_pep_all (DIA-NN) returns a valid pep_all and writes a re-loadab
   expect_true(exists("pep_all", envir = e))
   expect_equal(nrow(e$pep_all), nrow(pep_all))
 })
+
+test_that("build_pep_all() accepts the annotation file path", {
+  sim_dir   <- system.file("extdata", "sim_fragpipe_dda", package = "HowMaHiCo")
+  sim_annot <- system.file("extdata", "sim_fragpipe_dda_annotation.csv", package = "HowMaHiCo")
+  skip_if(sim_dir == "" || sim_annot == "", "sim_fragpipe_dda extdata not installed")
+
+  from_path <- suppressWarnings(suppressMessages(
+    build_pep_all("fragpipe_dda_individual", folder_data = sim_dir, annotation = sim_annot)))
+  from_df <- suppressWarnings(suppressMessages(
+    build_pep_all("fragpipe_dda_individual", folder_data = sim_dir,
+                  annotation = read_annot(sim_annot))))
+  expect_equal(from_path, from_df)
+
+  expect_error(build_pep_all("fragpipe_dda_individual", folder_data = sim_dir,
+                             annotation = file.path(tempdir(), "nope.csv")),
+               "Annotation file not found")
+})

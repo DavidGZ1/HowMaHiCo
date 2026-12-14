@@ -208,9 +208,8 @@ report_setup <- function(params, envir = parent.frame()) {
       annot_file <- file.path(p$FolderDocumentation, p$AnnotationFile)
       message("pep_all: building from '", p$FolderData, "' with the annotation '",
               annot_file, "'")
-      annot <- read_annot(annot_file)
       build_pep_all(software = p$Software, folder_data = p$FolderData,
-                    annotation = annot, shortpep_range = shortpep_range,
+                    annotation = annot_file, shortpep_range = shortpep_range,
                     instrument = p$Instrument, test_mode = p$TestMode,
                     file_rda = file_rda)
     },

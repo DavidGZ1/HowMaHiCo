@@ -293,6 +293,24 @@ counts_size_total <-
   mutate(Length_range = factor(Length_range,
                                levels = c("All peptides", "others", paste0(shortpep_range[1], " to ", shortpep_range[2], " AAs"))))
 
+## BioReplicate total (technical replicates pooled), for the Total-by tabs
+counts_size_biorep <-
+  bind_rows(pep_all |>
+              group_by(Condition, BioReplicate) |>
+              summarise(n_Peptides = n_distinct(Peptide),
+                        n_Sequences = n_distinct(Sequence),
+                        n_Proteins = n_distinct(Accession),
+                        .groups = "drop") |>
+              mutate(Length_range = "All peptides"),
+            pep_all |>
+              group_by(Condition, BioReplicate, Length_range) |>
+              summarise(n_Peptides = n_distinct(Peptide),
+                        n_Sequences = n_distinct(Sequence),
+                        n_Proteins = n_distinct(Accession),
+                        .groups = "drop")) |>
+  mutate(Length_range = factor(Length_range,
+                               levels = c("All peptides", "others", paste0(shortpep_range[1], " to ", shortpep_range[2], " AAs"))))
+
 # Per-sample y-axis limits
 counts_all_sample <- counts_size |> dplyr::filter(Length_range == "All peptides")
 count_lim$Limit_sample <- c(
@@ -374,53 +392,43 @@ for (i in seq_along(counts_levels)) {
 }
 ```
 
-## Total by Condition {.tabset}
+## Total by length range {.tabset}
 
-Total IDs by Condition in function of length range
+Total IDs in function of length range, at Condition, BioReplicate and Sample
+level (a BioReplicate pools its technical replicates).
 
-```{r plot-count-total-condition, results='asis', echo=FALSE, fig.height=3.5, fig.width=8, warning=FALSE}
-
-bp_count_length <- list(plot_bp_count_length(df = counts_size_total, level = counts_levels[1],
-                                              lim_level = count_lim[count_lim$Level == counts_levels[1], "Limit_total"],
-                                              shortpep_range = shortpep_range, palette = shortpep_colors),
-                        plot_bp_count_length(df = counts_size_total, level = counts_levels[2],
-                                              lim_level = count_lim[count_lim$Level == counts_levels[2], "Limit_total"],
-                                              shortpep_range = shortpep_range, palette = shortpep_colors),
-                        plot_bp_count_length(df = counts_size_total, level = counts_levels[3],
-                                              lim_level = count_lim[count_lim$Level == counts_levels[3], "Limit_total"],
-                                              shortpep_range = shortpep_range, palette = shortpep_colors))
-
-names(bp_count_length) <- counts_levels
-for(i in 1:length(counts_levels)){
-
-  #print
-  cat("### ", counts_labels[i], "\n")
-  print(bp_count_length[[i]])
-  cat('\n\n')
+```{r plot-count-total, results='asis', echo=FALSE, fig.height=3.5, fig.width=8, warning=FALSE}
+# One plot per ID level for each grouping. Printed statically: an htmlwidget
+# printed from a results='asis' loop renders empty.
+plot_totals <- function(df, x_var, limit_col) {
+  out <- lapply(counts_levels, function(lv)
+    plot_bp_count_length(df = df, level = lv,
+                         lim_level = count_lim[count_lim$Level == lv, limit_col],
+                         shortpep_range = shortpep_range, x_var = x_var,
+                         palette = shortpep_colors))
+  names(out) <- counts_levels
+  out
 }
-```
+bp_count_length        <- plot_totals(counts_size_total,  "Condition",    "Limit_total")
+bp_count_length_biorep <- plot_totals(counts_size_biorep, "BioReplicate", "Limit_sample")
+bp_count_length_sample <- plot_totals(counts_size,        "Sample",       "Limit_sample")
 
-## Total by Sample {.tabset}
+totals_by <- list(Condition = bp_count_length,
+                  BioReplicate = bp_count_length_biorep,
+                  Sample = bp_count_length_sample)
+for (grp in names(totals_by)) {
+  cat("### ", grp, " {.tabset}
 
-Total IDs by Sample in function of length range
+", sep = "")
+  for (i in seq_along(counts_levels)) {
+    cat("#### ", counts_labels[i], "
 
-```{r plot-count-total-sample, results='asis', echo=FALSE, fig.height=3.5, fig.width=8, warning=FALSE}
-bp_count_length_sample <- list(
-  plot_bp_count_length(df = counts_size, level = counts_levels[1],
-                       lim_level = count_lim[count_lim$Level == counts_levels[1], "Limit_sample"],
-                       shortpep_range = shortpep_range, x_var = "Sample", palette = shortpep_colors),
-  plot_bp_count_length(df = counts_size, level = counts_levels[2],
-                       lim_level = count_lim[count_lim$Level == counts_levels[2], "Limit_sample"],
-                       shortpep_range = shortpep_range, x_var = "Sample", palette = shortpep_colors),
-  plot_bp_count_length(df = counts_size, level = counts_levels[3],
-                       lim_level = count_lim[count_lim$Level == counts_levels[3], "Limit_sample"],
-                       shortpep_range = shortpep_range, x_var = "Sample", palette = shortpep_colors)
-)
-names(bp_count_length_sample) <- counts_levels
-for(i in 1:length(counts_levels)){
-  cat("### ", counts_labels[i], "\n")
-  print(bp_count_length_sample[[i]])
-  cat('\n\n')
+", sep = "")
+    print(totals_by[[grp]][[i]])
+    cat("
+
+")
+  }
 }
 ```
 
@@ -1031,22 +1039,14 @@ pep_all_summ_area_cond <- summarise_area(pep_all, Condition)
 pep_all_summ_area_biorep <- summarise_area(pep_all,  BioReplicate)
 pep_short_summ_area_cond <- summarise_area(pep_short, Condition)
 pep_short_summ_area_biorep <- summarise_area(pep_short,  BioReplicate)
-# Initialise to NULL so the print chunks below have something to test against
-# when a branch is skipped (no replicates) instead of an undefined-object error.
-pviolin_areacv_cond_all <- pviolin_areacv_cond_short <-
-  pviolin_areacv_biorep_all <- pviolin_areacv_biorep_short <- NULL
-if(all(is.na(pep_all_summ_area_cond$Area_CV))){
-  warning("Area CV plots cannot be generated for conditions. No replicates found")
-}else{
-  pviolin_areacv_cond_all  <- plot_violin_areacv(pep_all_summ_area_cond, Condition)
-  pviolin_areacv_cond_short  <- plot_violin_areacv(pep_short_summ_area_cond, Condition)
-}
-if(all(is.na(pep_all_summ_area_biorep$Area_CV))){
-  warning("Area CV plots cannot be generated for BioReplicates. No replicates found")
-}else{
-  pviolin_areacv_biorep_all  <- plot_violin_areacv(pep_all_summ_area_biorep, BioReplicate)
-  pviolin_areacv_biorep_short  <- plot_violin_areacv(pep_short_summ_area_biorep, BioReplicate)
-}
+# Each violin is built on its own: plot_violin_areacv() returns NULL (with a
+# warning) when its table has no finite CV, which can happen for the selected
+# peptides even when all peptides have one, and the print chunks below show a
+# note for NULL. An Area of 0 counts as not quantified (summarise_area()).
+pviolin_areacv_cond_all     <- plot_violin_areacv(pep_all_summ_area_cond, Condition)
+pviolin_areacv_cond_short   <- plot_violin_areacv(pep_short_summ_area_cond, Condition)
+pviolin_areacv_biorep_all   <- plot_violin_areacv(pep_all_summ_area_biorep, BioReplicate)
+pviolin_areacv_biorep_short <- plot_violin_areacv(pep_short_summ_area_biorep, BioReplicate)
 ```
 
 ## All peptides  {.tabset}
@@ -1054,13 +1054,13 @@ if(all(is.na(pep_all_summ_area_biorep$Area_CV))){
 ### Condition
 
 ```{r plot-areacv-all-condition}
-if (is.null(pviolin_areacv_cond_all)) cat("_No replicates found for Condition — Area %CV not available._") else ggprint_rawr(pviolin_areacv_cond_all, interactive = interactive_plots)
+if (is.null(pviolin_areacv_cond_all)) cat("_No peptide quantified in at least two replicates of a Condition — Area %CV not available._") else ggprint_rawr(pviolin_areacv_cond_all, interactive = interactive_plots)
 ```
 
 ### BioReplicate
 
 ```{r plot-areacv-all-biorep}
-if (is.null(pviolin_areacv_biorep_all)) cat("_No replicates found for BioReplicate — Area %CV not available._") else ggprint_rawr(pviolin_areacv_biorep_all, interactive = interactive_plots)
+if (is.null(pviolin_areacv_biorep_all)) cat("_No peptide quantified in at least two replicates of a BioReplicate — Area %CV not available._") else ggprint_rawr(pviolin_areacv_biorep_all, interactive = interactive_plots)
 ```
 
 ## Selected peptides `r paste0("(", shortpep_range[1], " to ", shortpep_range[2], " AAs)")` {.tabset}
@@ -1068,13 +1068,13 @@ if (is.null(pviolin_areacv_biorep_all)) cat("_No replicates found for BioReplica
 ### Condition
 
 ```{r plot-areacv-short-condition}
-if (is.null(pviolin_areacv_cond_short)) cat("_No replicates found for Condition — Area %CV not available._") else ggprint_rawr(pviolin_areacv_cond_short, interactive = interactive_plots)
+if (is.null(pviolin_areacv_cond_short)) cat("_No peptide quantified in at least two replicates of a Condition — Area %CV not available._") else ggprint_rawr(pviolin_areacv_cond_short, interactive = interactive_plots)
 ```
 
 ### BioReplicate
 
 ```{r plot-areacv-short-biorep}
-if (is.null(pviolin_areacv_biorep_short)) cat("_No replicates found for BioReplicate — Area %CV not available._") else ggprint_rawr(pviolin_areacv_biorep_short, interactive = interactive_plots)
+if (is.null(pviolin_areacv_biorep_short)) cat("_No peptide quantified in at least two replicates of a BioReplicate — Area %CV not available._") else ggprint_rawr(pviolin_areacv_biorep_short, interactive = interactive_plots)
 ```
 
 # Peptide motifs (7 to 25 AAs) {.tabset}
@@ -1187,6 +1187,7 @@ if (params$CsvSave) {
   write.csv_rawr(counts_size, folder = FolderResults, prefix = result_prefix)
   write.csv_rawr(counts_size_mean, folder = FolderResults, prefix = result_prefix)
   write.csv_rawr(counts_size_total, folder = FolderResults, prefix = result_prefix)
+  write.csv_rawr(counts_size_biorep, folder = FolderResults, prefix = result_prefix)
   write.csv_rawr(upset_table_pep, folder = FolderResults, prefix = result_prefix)
   write.csv_rawr(upset_table_prot, folder = FolderResults, prefix = result_prefix)
   write.csv_rawr(upset_table_unique, folder = FolderResults, prefix = result_prefix)
@@ -1216,6 +1217,11 @@ if (params$PlotsSave) {
   for (i in seq_along(bp_count_length)) {
     ggsave(bp_count_length[[i]],
            filename = file.path(FolderFigures, paste0("bp_count_length_", names(bp_count_length[i]), ".png")),
+           width = n_conditions + 4, height = 10, units = "cm", device = "png")
+  }
+  for (i in seq_along(bp_count_length_biorep)) {
+    ggsave(bp_count_length_biorep[[i]],
+           filename = file.path(FolderFigures, paste0("bp_count_length_biorep_", names(bp_count_length_biorep[i]), ".png")),
            width = n_conditions + 4, height = 10, units = "cm", device = "png")
   }
   for (i in seq_along(bp_count_length_sample)) {

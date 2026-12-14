@@ -24,8 +24,9 @@ through the dictionary-driven parser (see \code{dictionary}).}
 \item{folder_data}{Path to the folder holding the per-sample search output
 (the report's \code{FolderData}).}
 
-\item{annotation}{Annotation data frame (e.g. from \code{\link[=read_annot]{read_annot()}}); used to
-restrict the batch read to annotated samples and to join sample metadata.}
+\item{annotation}{Path to the annotation CSV (read with \code{\link[=read_annot]{read_annot()}}),
+or an annotation data frame already read with it. Used to restrict the
+batch read to annotated samples and to join sample metadata.}
 
 \item{shortpep_range}{Length-2 numeric vector \code{c(min, max)}; the
 biologically expected ligand-length window, forwarded to the \verb{parse_*()}
@@ -64,11 +65,10 @@ subset of those reports, each of which simply \code{load()}s the cache.
 }
 \examples{
 \dontrun{
-annot <- read_annot("1_documentation/sample_annotation_dda_all.csv")
 build_pep_all(
   software       = "fragpipe_dda_combined",
   folder_data    = "2_data",
-  annotation     = annot,
+  annotation     = "1_documentation/sample_annotation_dda_all.csv",
   shortpep_range = c(8, 13),
   file_rda       = "2_data/dda_all_pep_all.rda"
 )

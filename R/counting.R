@@ -219,9 +219,15 @@ count_ids_by <- function(input, ...){
 #' @param by Additional grouping variable (e.g. `Condition`, `BioReplicate`),
 #'   used with tidy evaluation.
 #'
+#' An `Area` of 0 (or below) is treated as missing, as the loaders do
+#' for `Log2Area`: it is not counted in `Count` and does not enter the
+#' mean, sd or CV. Counting it as a measurement would make one replicate at 0
+#' inflate the CV of an otherwise reproducible peptide.
+#'
 #' @return A data frame with one row per `Accession`/`Peptide`/`Charge`/`by`
-#'   group and columns `Count`, `Area_mean`, `Area_sd`, `Area_CV`,
-#'   `Area_CV_perc`.
+#'   group and columns `Count` (replicates with an `Area` > 0), `Area_mean`,
+#'   `Area_sd`, `Area_CV`, `Area_CV_perc`. The CV is `NA` for a group with fewer
+#'   than two quantified replicates.
 #'
 #' @export
 #'
@@ -232,9 +238,11 @@ count_ids_by <- function(input, ...){
 summarise_area <- function(input, by){
   input |>
     dplyr::group_by(Accession, Peptide, Charge, {{ by }}) |>
-    dplyr::summarise(Count = sum(!is.na(Area)),
-                     Area_mean = mean(Area, na.rm = TRUE),
-                     Area_sd = sd(Area, na.rm = TRUE),
+    # Area 0 = not quantified (compute_log2area() maps it to NA as well)
+    dplyr::mutate(.area = dplyr::if_else(Area > 0, as.numeric(Area), NA_real_)) |>
+    dplyr::summarise(Count = sum(!is.na(.area)),
+                     Area_mean = mean(.area, na.rm = TRUE),
+                     Area_sd = sd(.area, na.rm = TRUE),
                      Area_CV = Area_sd / Area_mean,
                      Area_CV_perc = Area_CV * 100,
                      .groups = "drop") |>
