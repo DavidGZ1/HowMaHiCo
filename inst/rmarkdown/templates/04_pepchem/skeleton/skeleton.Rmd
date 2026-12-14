@@ -256,7 +256,7 @@ comparable between Conditions.
 
 ## Dominant length
 
-```{r plot-aa-position, echo=FALSE, fig.width=8, fig.height=6, warning=FALSE}
+```{r plot-aa-position, echo=FALSE, fig.width=8, fig.height=8, warning=FALSE}
 p_aa_position <- plot_aa_position_heatmap(aa_positions, ncol = phis_ncol)
 if (is.null(p_aa_position))
   cat("_Not enough equal-length peptides for a positional profile._") else
@@ -272,7 +272,7 @@ length (negative values count from the C-terminus), so peptides of every length
 contribute. This is where an HLA-I anchor shift shows up even when the length
 distribution itself is unchanged.
 
-```{r plot-aa-terminal, echo=FALSE, fig.width=8, fig.height=6, warning=FALSE}
+```{r plot-aa-terminal, echo=FALSE, fig.width=8, fig.height=8, warning=FALSE}
 p_aa_terminal <- plot_aa_position_heatmap(
   aa_terminal, ncol = phis_ncol,
   title = "Terminal-position amino-acid frequency (all lengths)")
