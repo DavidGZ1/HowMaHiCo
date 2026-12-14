@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">HowMaHiCo</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.28.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.29.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,21 @@
       <small>Source: <a href="https://github.com/DavidGZ1/HowMaHiCo/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.29.0" id="howmahico-0290">HowMaHiCo 0.29.0<a class="anchor" aria-label="anchor" href="#howmahico-0290"></a></h2>
+<ul><li>
+<strong>Breaking: the Boman index is removed</strong> from <code><a href="../reference/peptide_properties.html">peptide_properties()</a></code>, the <code>extended</code> set of <code><a href="../reference/pepchem_properties.html">pepchem_properties()</a></code>, <code><a href="../reference/pepchem_glossary.html">pepchem_glossary()</a></code> and the <code>04_pepchem</code> report. Its usual reading, “potential to bind other proteins”, is easily mistaken for MHC binding, which it does not measure. Code that read <code>peptide_properties()$Boman</code> directly must call <code><a href="https://rdrr.io/pkg/Peptides/man/boman.html" class="external-link">Peptides::boman()</a></code> itself.</li>
+<li>
+<strong>The focused reports stop on a length-window mismatch.</strong> <code><a href="../reference/report_setup.html">report_setup()</a></code> compares the window a pre-built <code>pep_all</code> was built with (its <code>Length_range</code> label, e.g. <code>"8 to 13 AAs"</code>) against the window the report derives from <code>MHCclass</code> / <code>ShortPeptideLength*</code>. With <code>PepAllSource = "cached"</code> or <code>"rda"</code>, a mismatch now stops with an error naming both windows and the fixes (rebuild with <code>build_pep_all(shortpep_range = ...)</code>, render with <code>PepAllSource = "build"</code>, or match the params to the cache). It used to render silently, with <code>pep_short</code> and <code>Length_range</code> disagreeing. A cache with no peptide inside its window carries no window label and is not checked.</li>
+<li>
+<code><a href="../reference/get_report_template.html">get_report_template()</a></code> documents its seven templates and validates the name before copying (an unknown name errors, pre-v0.27.0 names resolve with a warning, as in <code><a href="../reference/run_howmahico_report.html">run_howmahico_report()</a></code>). Its default is now <code>"01_mhc_overview"</code> (was <code>"00_mhc_report"</code>).</li>
+<li>Documentation: <code>00_mhc_report</code> and <code>00_mhc_upsets</code> are listed in a separate table of <strong>legacy reports, no longer maintained</strong> (README, vignette, <code><a href="../reference/run_howmahico_report.html">run_howmahico_report()</a></code>, pkgdown index, pipeline script). The README quick-start now renders <code>01_mhc_overview</code> with <code>PepAllSource = "build"</code>, and the outdated paragraph on the pre-v0.27.0 report names is replaced.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.28.3" id="howmahico-0283">HowMaHiCo 0.28.3<a class="anchor" aria-label="anchor" href="#howmahico-0283"></a></h2>
+<ul><li>
+<code><a href="../reference/get_mat_log2area.html">get_mat_log2area()</a></code> no longer aborts when a level of <code>col</code> has no quantified peptide, typically a sample with no peptide inside the <code>pep_short</code> length window (or one whose only peptides have no <code>Log2Area</code> anywhere). Such levels are dropped from the matrix columns with a warning naming them; the other columns keep their factor-level order. This used to stop the log2(Area) correlation chunk of <code>01_mhc_overview</code> (and <code>00_mhc_report</code>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.28.2" id="howmahico-0282">HowMaHiCo 0.28.2<a class="anchor" aria-label="anchor" href="#howmahico-0282"></a></h2>
 <ul><li>

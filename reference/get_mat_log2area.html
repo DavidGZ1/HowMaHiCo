@@ -11,7 +11,7 @@ ordering columns by the factor levels of col."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">HowMaHiCo</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.28.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.29.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,7 +78,11 @@ averaged (<code>na.rm = TRUE</code>).</p></dd>
     <p>A numeric matrix with <code>NA</code>s preserved, rows named by <code>row</code> and
 columns ordered by the factor levels of <code>col</code>. When no <code>row</code> has a single
 non-missing <code>Log2Area</code> (all Areas absent or zero), a <code>0 x n</code> matrix with the
-expected column names is returned with a warning.</p>
+expected column names is returned with a warning. Otherwise, levels of <code>col</code>
+with no row left after the phantom-ID filter (e.g. a sample with no
+peptide inside the <code>pep_short</code> length window, or whose only peptides have a
+missing <code>Log2Area</code> in every level) are dropped from the columns with a
+warning naming them.</p>
     </div>
 
     <div class="section level2">

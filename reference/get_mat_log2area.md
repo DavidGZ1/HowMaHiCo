@@ -34,7 +34,11 @@ get_mat_log2area(input, row, col)
 A numeric matrix with `NA`s preserved, rows named by `row` and columns
 ordered by the factor levels of `col`. When no `row` has a single
 non-missing `Log2Area` (all Areas absent or zero), a `0 x n` matrix with
-the expected column names is returned with a warning.
+the expected column names is returned with a warning. Otherwise, levels
+of `col` with no row left after the phantom-ID filter (e.g. a sample
+with no peptide inside the `pep_short` length window, or whose only
+peptides have a missing `Log2Area` in every level) are dropped from the
+columns with a warning naming them.
 
 ## Examples
 

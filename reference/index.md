@@ -3,8 +3,8 @@
 ## Render reports
 
 Entry points that build the cached pep_all table and render the
-parameterized QC report templates (00_mhc_report all-in-one, or the
-focused 01-07 reports)
+parameterized QC report templates (the main 01_mhc_overview and the
+focused 02-05 reports; 00_mhc_report and 00_mhc_upsets are legacy)
 
 - [`build_pep_all()`](https://davidgz1.github.io/HowMaHiCo/reference/build_pep_all.md)
   :
@@ -19,7 +19,7 @@ focused 01-07 reports)
   : Derive a Condition-filtered copy of a sample annotation file
 
 - [`get_report_template()`](https://davidgz1.github.io/HowMaHiCo/reference/get_report_template.md)
-  : Get the HowMaHiCo templates
+  : Get a copy of a HowMaHiCo report template
 
 - [`get_pipeline_script()`](https://davidgz1.github.io/HowMaHiCo/reference/get_pipeline_script.md)
   : Copy the guided analysis-pipeline script to the working directory

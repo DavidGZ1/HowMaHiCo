@@ -27,9 +27,8 @@ A character vector of column names of
 
 `"core"` is the set a QC read-through needs — peptide length,
 hydrophobicity, isoelectric point and net charge. `"extended"` adds the
-descriptors that need more interpretation (mass, Boman index,
-hydrophobic moment, instability and aliphatic indices) plus the
-amino-acid class fractions.
+descriptors that need more interpretation (mass, hydrophobic moment,
+instability and aliphatic indices) plus the amino-acid class fractions.
 
 ## Examples
 
@@ -38,9 +37,9 @@ pepchem_properties("core")
 #> [1] "Length" "GRAVY"  "pI"     "Charge"
 pepchem_properties("extended")
 #>  [1] "Length"            "GRAVY"             "pI"               
-#>  [4] "Charge"            "MW"                "Boman"            
-#>  [7] "HydrophobicMoment" "InstabilityIndex"  "AliphaticIndex"   
-#> [10] "frac_Tiny"         "frac_Small"        "frac_Aliphatic"   
-#> [13] "frac_Aromatic"     "frac_NonPolar"     "frac_Polar"       
-#> [16] "frac_Charged"      "frac_Basic"        "frac_Acidic"      
+#>  [4] "Charge"            "MW"                "HydrophobicMoment"
+#>  [7] "InstabilityIndex"  "AliphaticIndex"    "frac_Tiny"        
+#> [10] "frac_Small"        "frac_Aliphatic"    "frac_Aromatic"    
+#> [13] "frac_NonPolar"     "frac_Polar"        "frac_Charged"     
+#> [16] "frac_Basic"        "frac_Acidic"      
 ```

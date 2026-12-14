@@ -11,7 +11,7 @@ than in a hand-maintained list inside the template."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">HowMaHiCo</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.28.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.29.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +68,7 @@ than in a hand-maintained list inside the template.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><code>"core"</code> is the set a QC read-through needs — peptide length, hydrophobicity,
 isoelectric point and net charge. <code>"extended"</code> adds the descriptors that need
-more interpretation (mass, Boman index, hydrophobic moment, instability and
+more interpretation (mass, hydrophobic moment, instability and
 aliphatic indices) plus the amino-acid class fractions.</p>
     </div>
 
@@ -78,11 +78,11 @@ aliphatic indices) plus the amino-acid class fractions.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Length" "GRAVY"  "pI"     "Charge"</span>
 <span class="r-in"><span><span class="fu">pepchem_properties</span><span class="op">(</span><span class="st">"extended"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1] "Length"            "GRAVY"             "pI"               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [4] "Charge"            "MW"                "Boman"            </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] "HydrophobicMoment" "InstabilityIndex"  "AliphaticIndex"   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [10] "frac_Tiny"         "frac_Small"        "frac_Aliphatic"   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [13] "frac_Aromatic"     "frac_NonPolar"     "frac_Polar"       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [16] "frac_Charged"      "frac_Basic"        "frac_Acidic"      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [4] "Charge"            "MW"                "HydrophobicMoment"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] "InstabilityIndex"  "AliphaticIndex"    "frac_Tiny"        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [10] "frac_Small"        "frac_Aliphatic"    "frac_Aromatic"    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [13] "frac_NonPolar"     "frac_Polar"        "frac_Charged"     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [16] "frac_Basic"        "frac_Acidic"      </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

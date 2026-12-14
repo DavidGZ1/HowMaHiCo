@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">HowMaHiCo</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.28.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.29.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,11 +74,12 @@
 pep_all  — unified long-format peptide table
       │
       ▼
-inst/rmarkdown/templates/00_mhc_report/skeleton/skeleton.Rmd
+01_mhc_overview (+ the focused 02_prot_all, 03_lcms_qc, 04_pepchem, 05_quant_stats)
       │   rendered via run_howmahico_report() — self-contained interactive HTML
-      │   (ID counts, replicate/condition overlaps, size &amp; charge distributions,
-      │    RT/ion-mobility/m_z "pseudochromatograms", Area correlation &amp; %CV,
-      │    Score/ppm QC, sequence motifs, PTM profile)
+      │   (red flags, ID counts, size &amp; charge distributions, quality score,
+      │    replicate/condition overlaps, Area correlation &amp; %CV, sequence
+      │    motifs, PTM profile; RT/ion mobility/m_z, proteins, peptide
+      │    chemistry and differential abundance in the focused reports)
       ▼
 csv / xlsx result tables  +  optional PNG figure exports</code></pre>
 <p>Each report is rendered once per analysis subset (e.g. acquisition mode × sample group), driven by an annotation CSV that maps raw data files to experimental conditions and replicates.</p>
@@ -102,7 +103,7 @@ csv / xlsx result tables  +  optional PNG figure exports</code></pre>
 </tr>
 <tr>
 <td><code>inst/rmarkdown/templates/</code></td>
-<td>The parameterized Rmd report templates — <code>00_mhc_report</code> (all-in-one), <code>00_mhc_upsets</code>, and the main <code>01_mhc_overview</code> and the focused <code>02_prot_all</code>/<code>03_lcms_qc</code>/<code>04_pepchem</code>/<code>05_quant_stats</code> — packaged for <code><a href="https://pkgs.rstudio.com/rmarkdown/reference/draft.html" class="external-link">rmarkdown::draft()</a></code>/<code><a href="reference/run_howmahico_report.html">run_howmahico_report()</a></code>. The focused reports set themselves up with <code><a href="reference/report_setup.html">report_setup()</a></code>, so they can also be run chunk by chunk</td>
+<td>The parameterized Rmd report templates — the main <code>01_mhc_overview</code>, the focused <code>02_prot_all</code>/<code>03_lcms_qc</code>/<code>04_pepchem</code>/<code>05_quant_stats</code>, and the legacy, no-longer-maintained <code>00_mhc_report</code>/<code>00_mhc_upsets</code> — packaged for <code><a href="https://pkgs.rstudio.com/rmarkdown/reference/draft.html" class="external-link">rmarkdown::draft()</a></code>/<code><a href="reference/run_howmahico_report.html">run_howmahico_report()</a></code>. The focused reports set themselves up with <code><a href="reference/report_setup.html">report_setup()</a></code>, so they can also be run chunk by chunk</td>
 </tr>
 <tr>
 <td><code>inst/scripts/</code></td>
@@ -180,7 +181,7 @@ csv / xlsx result tables  +  optional PNG figure exports</code></pre>
 <p><code><a href="reference/get_annot_sampleid.html">get_annot_sampleid()</a></code> joins on <code>Source_file</code>, so both sides must use the same run naming. It warns when nothing matched (showing example values from each side) and when only some rows matched (naming the dropped ones); pass <code>keep_all = TRUE</code> to keep every annotation row instead, with the unmatched <code>Sample_ID</code> left empty.</p>
 <p><strong>4. (Optional) Get a local copy of the report template to customise</strong></p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/get_report_template.html">get_report_template</a></span><span class="op">(</span><span class="st">"MyReport"</span>, template <span class="op">=</span> <span class="st">"00_mhc_report"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/get_report_template.html">get_report_template</a></span><span class="op">(</span><span class="st">"MyReport"</span>, template <span class="op">=</span> <span class="st">"01_mhc_overview"</span><span class="op">)</span></span></code></pre></div>
 <p><strong>5. Render a report</strong></p>
 <p><strong>Edit these for your run</strong> (the rest can stay at the example defaults):</p>
 <ul>
@@ -206,7 +207,7 @@ csv / xlsx result tables  +  optional PNG figure exports</code></pre>
 <p>The full parameter reference is in the <a href="#parameters">Parameters</a> section below.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/run_howmahico_report.html">run_howmahico_report</a></span><span class="op">(</span></span>
-<span>  template <span class="op">=</span> <span class="st">"00_mhc_report"</span>,          <span class="co"># or "00_mhc_upsets"</span></span>
+<span>  template <span class="op">=</span> <span class="st">"01_mhc_overview"</span>,        <span class="co"># the main report; see "The reports" below</span></span>
 <span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    SampleSet        <span class="op">=</span> <span class="st">"project_id"</span>,</span>
 <span>    Provider         <span class="op">=</span> <span class="st">"My Lab"</span>,      <span class="co"># "" prints a generic attribution</span></span>
@@ -216,6 +217,7 @@ csv / xlsx result tables  +  optional PNG figure exports</code></pre>
 <span>    AnnotationFile   <span class="op">=</span> <span class="st">"sample_annotation.csv"</span>,</span>
 <span>    Subset           <span class="op">=</span> <span class="st">"dda_all"</span>,</span>
 <span>    FolderData       <span class="op">=</span> <span class="st">"2_data"</span>,</span>
+<span>    PepAllSource     <span class="op">=</span> <span class="st">"build"</span>,       <span class="co"># parse the raw results here and cache pep_all</span></span>
 <span>    FolderResults    <span class="op">=</span> <span class="st">"3_results"</span>,</span>
 <span>    FolderFigures    <span class="op">=</span> <span class="st">"4_figures"</span>,</span>
 <span>    <span class="co"># ProjectDir     = getwd(),   # set if rendering from a subdirectory</span></span>
@@ -227,10 +229,10 @@ csv / xlsx result tables  +  optional PNG figure exports</code></pre>
 <span>    PlotsSave        <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>    CsvSave          <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span>  <span class="op">)</span>,</span>
-<span>  output_file <span class="op">=</span> <span class="st">"01_report_main__hla1_dda_all.html"</span></span>
+<span>  output_file <span class="op">=</span> <span class="st">"01_mhc_overview__hla1_dda_all.html"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><code>FolderDocumentation</code>/<code>FolderData</code>/<code>FolderResults</code>/<code>FolderFigures</code> are absolute (or render-time-working-directory-relative) paths — the template ships inside an installed package and can be rendered from anywhere. One call renders one report; loop with <code><a href="reference/derive_filtered_annotation.html">derive_filtered_annotation()</a></code> for multi-subset batch runs (see the <code>\dontrun{}</code> example on <code>run_howmahico_report</code>).</p>
-<p><strong>Focused reports (instead of the all-in-one <code>00_mhc_report</code>)</strong> — build the <code>pep_all</code> cache once with <code><a href="reference/build_pep_all.html">build_pep_all()</a></code>, then render any subset of the smaller, purpose-focused templates against it (no re-parsing per report):</p>
+<p><strong>Several reports from one <code>pep_all</code></strong> — build the <code>pep_all</code> cache once with <code><a href="reference/build_pep_all.html">build_pep_all()</a></code>, then render any of the reports against it (no re-parsing per report):</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">annot</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_annot.html">read_annot</a></span><span class="op">(</span><span class="st">"1_documentation/sample_annotation.csv"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/build_pep_all.html">build_pep_all</a></span><span class="op">(</span>software <span class="op">=</span> <span class="st">"fragpipe_dda_combined"</span>, folder_data <span class="op">=</span> <span class="st">"2_data"</span>,</span>
@@ -251,7 +253,7 @@ csv / xlsx result tables  +  optional PNG figure exports</code></pre>
 <span>                       output_file <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">tmpl</span>, <span class="st">"__dda_all.html"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <p>Each focused report chooses how to obtain <code>pep_all</code> via the <code>PepAllSource</code> param: <code>"cached"</code> (default — load the <code>&lt;Subset&gt;_pep_all.rda</code> cache), <code>"rda"</code> (load an explicit <code>PepAllFile</code>), or <code>"build"</code> (parse the raw search output itself, no separate <code><a href="reference/build_pep_all.html">build_pep_all()</a></code> call). So to render a single focused report directly from results, pass <code>PepAllSource = "build"</code> (plus <code>Software</code>, <code>AnnotationFile</code>, <code>FolderDocumentation</code>) and skip the <code><a href="reference/build_pep_all.html">build_pep_all()</a></code> step above.</p>
-<p><code>00_mhc_report</code> (all-in-one) and <code>00_mhc_upsets</code> are unchanged and still parse the raw files themselves.</p>
+<p>The legacy <code>00_mhc_report</code> has no <code>PepAllSource</code>: it always parses the raw files itself (see <a href="#legacy-reports-no-longer-maintained">Legacy reports</a>).</p>
 <p><code>05_quant_stats</code> compares peptide <code>Area</code> between Conditions (normalization, data completeness, PCA and clustered/unclustered heatmaps, then per-pair differential abundance with volcano plots and a presence/absence track for condition-exclusive ligands). It uses <a href="https://bioconductor.org/packages/limma" class="external-link">limma</a>, an optional Bioconductor dependency — install it with <code>BiocManager::install("limma")</code>, or render with <code>StatMethod = "ttest"</code> (and <code>NormMethod = "median"</code>) for a Bioconductor-free run; the report falls back to that automatically when limma is missing. Its methods and their justification are documented in the report itself.</p>
 <p>Reports are written to <code>output_file</code> (HTML), and result tables/figures are written under <code>&lt;FolderResults&gt;/&lt;subset&gt;/</code> and <code>&lt;FolderFigures&gt;/&lt;subset&gt;/</code>.</p>
 </div>
@@ -270,17 +272,6 @@ csv / xlsx result tables  +  optional PNG figure exports</code></pre>
 <th>Needs</th>
 </tr></thead>
 <tbody>
-<tr>
-<td><code>00_mhc_report</code></td>
-<td>All-in-one QC report: ID counts, overlaps, size/charge distributions, RT–ion-mobility–<em>m/z</em> distributions, Area correlation and %CV, Score/ppm QC, motifs, PTM profile</td>
-<td>raw files (parses them itself)</td>
-</tr>
-<tr>
-<td><code>00_mhc_upsets</code></td>
-<td>Overlap / UpSet plots only</td>
-<td>
-<code>pep_all</code> cache</td>
-</tr>
 <tr>
 <td><code>01_mhc_overview</code></td>
 <td>
@@ -309,7 +300,37 @@ csv / xlsx result tables  +  optional PNG figure exports</code></pre>
 </tr>
 </tbody>
 </table>
-<p>The reports are independent — render only the ones you need. Before v0.27.0 the content of <code>01_mhc_overview</code> was split over <code>01_id_counts</code>, <code>02_overlaps</code>, <code>04_quant</code>, <code>05_quality_score</code> and <code>09_overview</code>, and <code>02_prot_all</code>, <code>04_pepchem</code> and <code>05_quant_stats</code> were numbered <code>08</code>, <code>07</code> and <code>06</code>; the old names still work, with a deprecation warning.</p>
+<p>Start with <code>01_mhc_overview</code>; the others each go deeper into one topic. They all render against the same <code>pep_all</code> cache (or a saved <code>pep_all.rda</code>, via <code>PepAllSource = "rda"</code>), so render only the ones you need. Report names from before v0.27.0 still render, with a deprecation warning (see the <a href="NEWS.html">changelog</a>).</p>
+<div class="section level3">
+<h3 id="legacy-reports-no-longer-maintained">Legacy reports (no longer maintained)<a class="anchor" aria-label="anchor" href="#legacy-reports-no-longer-maintained"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr>
+<th>Template</th>
+<th>What it gives you</th>
+<th>Needs</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>00_mhc_report</code></td>
+<td>All-in-one QC report: ID counts, overlaps, size/charge distributions, RT–ion-mobility–<em>m/z</em> distributions, Area correlation and %CV, Score/ppm QC, motifs, PTM profile</td>
+<td>raw files (parses them itself)</td>
+</tr>
+<tr>
+<td><code>00_mhc_upsets</code></td>
+<td>Overlap / UpSet plots only</td>
+<td>
+<code>pep_all</code> cache</td>
+</tr>
+</tbody>
+</table>
+<p>These two are kept, frozen, for backward compatibility: they still render, but they get no new features or fixes. Their content is covered by <code>01_mhc_overview</code> (and <code>03_lcms_qc</code> for the RT / ion-mobility / <em>m/z</em> views); use those instead.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="parameters">Parameters<a class="anchor" aria-label="anchor" href="#parameters"></a>
@@ -563,7 +584,7 @@ csv / xlsx result tables  +  optional PNG figure exports</code></pre>
 <tr>
 <td><code>PropertySet</code></td>
 <td>
-<code>core</code> (Length, GRAVY, pI, Charge) or <code>extended</code> (+ MW, Boman, hydrophobic moment, instability/aliphatic index, AA class fractions)</td>
+<code>core</code> (Length, GRAVY, pI, Charge) or <code>extended</code> (+ MW, hydrophobic moment, instability/aliphatic index, AA class fractions)</td>
 </tr>
 <tr>
 <td><code>MotifLength</code></td>

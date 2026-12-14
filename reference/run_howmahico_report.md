@@ -30,8 +30,9 @@ run_howmahico_report(
   Which report template to render. `"00_mhc_report"` is the all-in-one
   QC report (it parses the raw search files itself) and
   `"00_mhc_upsets"` its per-sample overlap/UpSet companion; both are
-  kept frozen for backward compatibility. The other templates render
-  against a `pep_all` cache built once by
+  legacy reports, kept frozen for backward compatibility and no longer
+  maintained. The other templates render against a `pep_all` cache built
+  once by
   [`build_pep_all()`](https://davidgz1.github.io/HowMaHiCo/reference/build_pep_all.md)
   (or by `00_mhc_report`): `"01_mhc_overview"` (the main report:
   at-a-glance summary and red flags, identification counts and size

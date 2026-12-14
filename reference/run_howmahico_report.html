@@ -15,7 +15,7 @@ Docker-idiomatic (&quot;one container run = one job&quot;)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">HowMaHiCo</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.28.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.29.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,8 +72,8 @@ Docker-idiomatic ("one container run = one job").</p>
 <dl><dt id="arg-template">template<a class="anchor" aria-label="anchor" href="#arg-template"></a></dt>
 <dd><p>Which report template to render. <code>"00_mhc_report"</code> is the
 all-in-one QC report (it parses the raw search files itself) and
-<code>"00_mhc_upsets"</code> its per-sample overlap/UpSet companion; both are kept
-frozen for backward compatibility. The other templates render against a
+<code>"00_mhc_upsets"</code> its per-sample overlap/UpSet companion; both are legacy
+reports, kept frozen for backward compatibility and no longer maintained. The other templates render against a
 <code>pep_all</code> cache built once by <code><a href="build_pep_all.html">build_pep_all()</a></code> (or by <code>00_mhc_report</code>):
 <code>"01_mhc_overview"</code> (the main report: at-a-glance summary and red flags,
 identification counts and size distributions, the per-sample quality
