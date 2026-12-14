@@ -80,8 +80,9 @@ dataset:
 
 library(HowMaHiCo)
 
-annot <- read_annot(system.file("extdata", "sim_fragpipe_dda_annotation.csv",
-                                package = "HowMaHiCo"))
+annot_file <- system.file("extdata", "sim_fragpipe_dda_annotation.csv",
+                          package = "HowMaHiCo")
+annot <- read_annot(annot_file)
 annot
 #>   Condition BioReplicate TechReplicate    Sample Sample_ID Sample_folder
 #> 1      CTRL    CTRL_bio1             1  CTRL_1_1  CTRL_1_1      CTRL_1_1
@@ -113,7 +114,7 @@ sim_dir <- system.file("extdata", "sim_fragpipe_dda", package = "HowMaHiCo")
 pep_all <- build_pep_all(
   software       = "fragpipe_dda_individual",
   folder_data    = sim_dir,
-  annotation     = annot,
+  annotation     = annot_file,   # the CSV path (or the data frame read above)
   shortpep_range = mhc_length_window("MHC1")   # 8-13 AA for human HLA-I
 )
 #> All samples were correctly matched between the input results and the annotation table
@@ -256,7 +257,8 @@ dictionary instead of writing R code:
 
 get_dictionary_template("my_tool.yaml")     # fill in the column mapping, then:
 
-build_pep_all("custom", folder_data = "2_data", annotation = annot,
+build_pep_all("custom", folder_data = "2_data",
+              annotation = "1_documentation/sample_annotation.csv",
               dictionary = "my_tool.yaml", file_rda = "2_data/pep_all.rda")
 ```
 

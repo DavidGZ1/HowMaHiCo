@@ -21,7 +21,7 @@ subset of those reports, each of which simply load()s the cache."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">HowMaHiCo</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.29.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.30.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -93,8 +93,9 @@ through the dictionary-driven parser (see <code>dictionary</code>).</p></dd>
 
 
 <dt id="arg-annotation">annotation<a class="anchor" aria-label="anchor" href="#arg-annotation"></a></dt>
-<dd><p>Annotation data frame (e.g. from <code><a href="read_annot.html">read_annot()</a></code>); used to
-restrict the batch read to annotated samples and to join sample metadata.</p></dd>
+<dd><p>Path to the annotation CSV (read with <code><a href="read_annot.html">read_annot()</a></code>),
+or an annotation data frame already read with it. Used to restrict the
+batch read to annotated samples and to join sample metadata.</p></dd>
 
 
 <dt id="arg-shortpep-range">shortpep_range<a class="anchor" aria-label="anchor" href="#arg-shortpep-range"></a></dt>
@@ -137,11 +138,10 @@ Ignored for the built-in loaders.</p></dd>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span><span class="va">annot</span> <span class="op">&lt;-</span> <span class="fu"><a href="read_annot.html">read_annot</a></span><span class="op">(</span><span class="st">"1_documentation/sample_annotation_dda_all.csv"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">build_pep_all</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  software       <span class="op">=</span> <span class="st">"fragpipe_dda_combined"</span>,</span></span>
 <span class="r-in"><span>  folder_data    <span class="op">=</span> <span class="st">"2_data"</span>,</span></span>
-<span class="r-in"><span>  annotation     <span class="op">=</span> <span class="va">annot</span>,</span></span>
+<span class="r-in"><span>  annotation     <span class="op">=</span> <span class="st">"1_documentation/sample_annotation_dda_all.csv"</span>,</span></span>
 <span class="r-in"><span>  shortpep_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">13</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  file_rda       <span class="op">=</span> <span class="st">"2_data/dda_all_pep_all.rda"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>

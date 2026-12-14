@@ -43,10 +43,10 @@ build_pep_all(
 
 - annotation:
 
-  Annotation data frame (e.g. from
-  [`read_annot()`](https://davidgz1.github.io/HowMaHiCo/reference/read_annot.md));
-  used to restrict the batch read to annotated samples and to join
-  sample metadata.
+  Path to the annotation CSV (read with
+  [`read_annot()`](https://davidgz1.github.io/HowMaHiCo/reference/read_annot.md)),
+  or an annotation data frame already read with it. Used to restrict the
+  batch read to annotated samples and to join sample metadata.
 
 - shortpep_range:
 
@@ -92,11 +92,10 @@ The `pep_all` data frame, invisibly.
 
 ``` r
 if (FALSE) { # \dontrun{
-annot <- read_annot("1_documentation/sample_annotation_dda_all.csv")
 build_pep_all(
   software       = "fragpipe_dda_combined",
   folder_data    = "2_data",
-  annotation     = annot,
+  annotation     = "1_documentation/sample_annotation_dda_all.csv",
   shortpep_range = c(8, 13),
   file_rda       = "2_data/dda_all_pep_all.rda"
 )

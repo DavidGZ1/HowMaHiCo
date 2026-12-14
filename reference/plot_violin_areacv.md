@@ -29,7 +29,10 @@ plot_violin_areacv(input, by, label_size = 3)
 
 ## Value
 
-A ggplot2 violin/boxplot figure.
+A ggplot2 violin/boxplot figure, or `NULL` with a warning when `input`
+holds no finite `Area_CV` (no peptide quantified in at least two
+replicates of any group, e.g. the selected-length peptides of a sparse
+dataset).
 
 ## Examples
 

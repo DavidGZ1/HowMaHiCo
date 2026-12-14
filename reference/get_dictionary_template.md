@@ -35,7 +35,8 @@ The destination path, invisibly.
 if (FALSE) { # \dontrun{
 get_dictionary_template("my_tool.yaml")
 # edit my_tool.yaml, then:
-build_pep_all("custom", folder_data = "2_data", annotation = annot,
+build_pep_all("custom", folder_data = "2_data",
+              annotation = "1_documentation/sample_annotation.csv",
               dictionary = "my_tool.yaml", file_rda = "2_data/pep_all.rda")
 } # }
 ```

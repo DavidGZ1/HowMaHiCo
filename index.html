@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">HowMaHiCo</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.29.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.30.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -234,9 +234,9 @@ csv / xlsx result tables  +  optional PNG figure exports</code></pre>
 <p><code>FolderDocumentation</code>/<code>FolderData</code>/<code>FolderResults</code>/<code>FolderFigures</code> are absolute (or render-time-working-directory-relative) paths — the template ships inside an installed package and can be rendered from anywhere. One call renders one report; loop with <code><a href="reference/derive_filtered_annotation.html">derive_filtered_annotation()</a></code> for multi-subset batch runs (see the <code>\dontrun{}</code> example on <code>run_howmahico_report</code>).</p>
 <p><strong>Several reports from one <code>pep_all</code></strong> — build the <code>pep_all</code> cache once with <code><a href="reference/build_pep_all.html">build_pep_all()</a></code>, then render any of the reports against it (no re-parsing per report):</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">annot</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_annot.html">read_annot</a></span><span class="op">(</span><span class="st">"1_documentation/sample_annotation.csv"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/build_pep_all.html">build_pep_all</a></span><span class="op">(</span>software <span class="op">=</span> <span class="st">"fragpipe_dda_combined"</span>, folder_data <span class="op">=</span> <span class="st">"2_data"</span>,</span>
-<span>              annotation <span class="op">=</span> <span class="va">annot</span>, shortpep_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">13</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/build_pep_all.html">build_pep_all</a></span><span class="op">(</span>software <span class="op">=</span> <span class="st">"fragpipe_dda_combined"</span>, folder_data <span class="op">=</span> <span class="st">"2_data"</span>,</span>
+<span>              annotation <span class="op">=</span> <span class="st">"1_documentation/sample_annotation.csv"</span>,</span>
+<span>              shortpep_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">13</span><span class="op">)</span>,</span>
 <span>              file_rda <span class="op">=</span> <span class="st">"2_data/dda_all_pep_all.rda"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">tmpl</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"01_mhc_overview"</span>,  <span class="co"># main report: overview + red flags, counts, quality</span></span>

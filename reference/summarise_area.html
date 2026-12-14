@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">HowMaHiCo</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.29.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.30.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,14 +57,19 @@
 
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
 <dd><p>Additional grouping variable (e.g. <code>Condition</code>, <code>BioReplicate</code>),
-used with tidy evaluation.</p></dd>
+used with tidy evaluation.</p>
+<p>An <code>Area</code> of 0 (or below) is treated as missing, as the loaders do
+for <code>Log2Area</code>: it is not counted in <code>Count</code> and does not enter the
+mean, sd or CV. Counting it as a measurement would make one replicate at 0
+inflate the CV of an otherwise reproducible peptide.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame with one row per <code>Accession</code>/<code>Peptide</code>/<code>Charge</code>/<code>by</code>
-group and columns <code>Count</code>, <code>Area_mean</code>, <code>Area_sd</code>, <code>Area_CV</code>,
-<code>Area_CV_perc</code>.</p>
+group and columns <code>Count</code> (replicates with an <code>Area</code> &gt; 0), <code>Area_mean</code>,
+<code>Area_sd</code>, <code>Area_CV</code>, <code>Area_CV_perc</code>. The CV is <code>NA</code> for a group with fewer
+than two quantified replicates.</p>
     </div>
 
     <div class="section level2">

@@ -1,5 +1,51 @@
 # Changelog
 
+## HowMaHiCo 0.30.0
+
+- **Area %CV: an `Area` of 0 now counts as not quantified.**
+  [`summarise_area()`](https://davidgz1.github.io/HowMaHiCo/reference/summarise_area.md)
+  used to count it as a measurement, so one replicate at 0 gave an
+  otherwise reproducible peptide a CV of ~141 %. It is now left out of
+  `Count`, the mean, the sd and the CV, as the loaders already do for
+  `Log2Area`. CV values change for datasets with zero areas.
+- [`plot_violin_areacv()`](https://davidgz1.github.io/HowMaHiCo/reference/plot_violin_areacv.md)
+  returns `NULL` with a warning when there is no finite CV, instead of
+  failing in [`seq()`](https://rdrr.io/r/base/seq.html) with “‘to’ must
+  be a finite number”. `01_mhc_overview` builds each of its four Area
+  %CV violins on its own, so a selected-length set with no peptide
+  quantified in two replicates no longer aborts the report when the
+  all-peptide set has CVs. It shows a note instead.
+- `01_mhc_overview`: the “Total by Condition” and “Total by Sample”
+  sections are merged into one **“Total by length range”** section with
+  Condition / BioReplicate / Sample tabs, each holding Peptides /
+  Sequences / Parent proteins tabs. BioReplicate totals are new
+  (`counts_size_biorep`, exported with `CsvSave`;
+  `bp_count_length_biorep_*.png` with `PlotsSave`).
+- **Clearer errors for missing inputs.**
+  [`read_annot()`](https://davidgz1.github.io/HowMaHiCo/reference/read_annot.md),
+  [`derive_filtered_annotation()`](https://davidgz1.github.io/HowMaHiCo/reference/derive_filtered_annotation.md),
+  the four batch readers
+  ([`read_fragpipe_batch()`](https://davidgz1.github.io/HowMaHiCo/reference/read_fragpipe_batch.md),
+  [`read_diann_batch()`](https://davidgz1.github.io/HowMaHiCo/reference/read_diann_batch.md),
+  [`read_custom_batch()`](https://davidgz1.github.io/HowMaHiCo/reference/read_custom_batch.md),
+  [`read_peaks_batch()`](https://davidgz1.github.io/HowMaHiCo/reference/read_peaks_batch.md))
+  and
+  [`get_annot_fragpipe()`](https://davidgz1.github.io/HowMaHiCo/reference/get_annot_fragpipe.md)
+  /
+  [`get_annot_diann()`](https://davidgz1.github.io/HowMaHiCo/reference/get_annot_diann.md)
+  /
+  [`get_annot_peaks()`](https://davidgz1.github.io/HowMaHiCo/reference/get_annot_peaks.md)
+  now stop with the missing path, its absolute form, the working
+  directory and the param that sets it. They also stop when a folder
+  holds no file to read, naming the annotation keys that were tried.
+  These cases used to fail later with `read.csv`’s “cannot open file” or
+  a cryptic error from the parse step.
+- [`build_pep_all()`](https://davidgz1.github.io/HowMaHiCo/reference/build_pep_all.md)
+  accepts the **path to the annotation CSV** as `annotation` (read with
+  [`read_annot()`](https://davidgz1.github.io/HowMaHiCo/reference/read_annot.md)),
+  as well as a data frame as before. The README, vignette, pipeline
+  script and examples now pass the path.
+
 ## HowMaHiCo 0.29.0
 
 - **Breaking: the Boman index is removed** from
