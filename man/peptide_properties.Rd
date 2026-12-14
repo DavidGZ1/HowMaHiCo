@@ -14,7 +14,7 @@ code). \code{NA} and empty strings are dropped.}
 }
 \value{
 A data frame with one row per \strong{unique} sequence: \code{Sequence},
-\code{Length}, \code{GRAVY}, \code{MW}, \code{pI}, \code{Charge}, \code{Boman}, \code{HydrophobicMoment},
+\code{Length}, \code{GRAVY}, \code{MW}, \code{pI}, \code{Charge}, \code{HydrophobicMoment},
 \code{InstabilityIndex}, \code{AliphaticIndex} and one \verb{frac_<class>} column per
 amino-acid class. Zero rows when no usable sequence is supplied.
 }
@@ -27,7 +27,7 @@ call with the whole \code{Sequence} column of a long \code{pep_all} table.
 \code{GRAVY} is the grand average of hydropathy, the mean Kyte-Doolittle value of
 the residues (Kyte & Doolittle 1982) and the standard hydrophobicity summary
 for a peptide — exactly what \code{\link[Peptides:hydrophobicity]{Peptides::hydrophobicity()}} returns with
-\code{scale = "KyteDoolittle"}. \code{pI}, \code{Charge}, \code{Boman}, \code{HydrophobicMoment},
+\code{scale = "KyteDoolittle"}. \code{pI}, \code{Charge}, \code{HydrophobicMoment},
 \code{InstabilityIndex} and \code{AliphaticIndex} come from the corresponding
 \code{Peptides} functions. The \verb{frac_*} columns are the fraction of residues in
 each amino-acid class (the classes \code{\link[Peptides:aaComp]{Peptides::aaComp()}} reports), derived here

@@ -20,7 +20,7 @@ than in a hand-maintained list inside the template.
 \details{
 \code{"core"} is the set a QC read-through needs — peptide length, hydrophobicity,
 isoelectric point and net charge. \code{"extended"} adds the descriptors that need
-more interpretation (mass, Boman index, hydrophobic moment, instability and
+more interpretation (mass, hydrophobic moment, instability and
 aliphatic indices) plus the amino-acid class fractions.
 }
 \examples{

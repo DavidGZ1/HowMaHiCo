@@ -2,33 +2,59 @@
 % Please edit documentation in R/get-report.R
 \name{get_report_template}
 \alias{get_report_template}
-\title{Get the HowMaHiCo templates}
+\title{Get a copy of a HowMaHiCo report template}
 \usage{
 get_report_template(
   file = "HowMaHiCoReportTemplate",
-  template = "00_mhc_report",
+  template = "01_mhc_overview",
   edit = FALSE,
   create_dir = FALSE
 )
 }
 \arguments{
-\item{file}{name of the report file to be copied.}
+\item{file}{Name of the report file to create (\code{.Rmd} is added when missing).}
 
-\item{template}{name of the template file to be used.}
+\item{template}{Name of the template to copy. One of:
+\itemize{
+\item \code{"01_mhc_overview"} (default): the main report. At-a-glance summary
+and red flags, identification counts, length and charge distributions,
+the per-sample quality score, overlaps, log2(Area) correlation and
+\%CV, motifs and PTM profile.
+\item \code{"02_prot_all"}: protein level (source proteins per sample, ligands per
+protein, engine-reported protein values).
+\item \code{"03_lcms_qc"}: LC-MS QC (RT / ion mobility / \emph{m/z} distributions,
+Score and mass-error QC).
+\item \code{"04_pepchem"}: peptide chemistry (amino-acid composition, per-position
+residue frequency, GRAVY, pI and other descriptors).
+\item \code{"05_quant_stats"}: differential abundance between Conditions.
+\item \code{"00_mhc_report"}, \code{"00_mhc_upsets"}: legacy all-in-one and UpSet
+reports, kept for backward compatibility and no longer maintained.
+}
 
-\item{edit}{flag.}
+Names used before v0.27.0 (e.g. \code{"01_id_counts"}, \code{"07_pepchem"}) still
+work, with a deprecation warning.}
 
-\item{create_dir}{flag if directory should be created.}
+\item{edit}{Open the copied file for editing.}
+
+\item{create_dir}{Create a new directory for the copied file.}
 }
 \value{
-None
+The path of the copied file, invisibly (as \code{\link[rmarkdown:draft]{rmarkdown::draft()}}).
 }
 \description{
-This is a wrapper using rmarkdown::draft to get the HowMaHiCo templates template copied in the working directory
+Wrapper around \code{\link[rmarkdown:draft]{rmarkdown::draft()}} that copies one of the package's report
+templates (its \code{skeleton.Rmd}) into the working directory, so it can be
+customised or run chunk by chunk (see \code{\link[=report_params]{report_params()}} and
+\code{\link[=report_setup]{report_setup()}}). To render a template unchanged, use
+\code{\link[=run_howmahico_report]{run_howmahico_report()}} instead.
 }
 \examples{
 \dontrun{
-get_report_template(file = "HowMaHiCoReportTemplate", template = "00_mhc_report", edit = TRUE, create_dir = FALSE)
+get_report_template(file = "MyReport", template = "01_mhc_overview")
 }
 
+}
+\seealso{
+\code{\link[=run_howmahico_report]{run_howmahico_report()}} to render a template,
+\code{\link[=report_params]{report_params()}} for a template's parameters.
 }

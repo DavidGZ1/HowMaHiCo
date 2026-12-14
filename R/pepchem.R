@@ -177,7 +177,7 @@
 #' `GRAVY` is the grand average of hydropathy, the mean Kyte-Doolittle value of
 #' the residues (Kyte & Doolittle 1982) and the standard hydrophobicity summary
 #' for a peptide — exactly what [Peptides::hydrophobicity()] returns with
-#' `scale = "KyteDoolittle"`. `pI`, `Charge`, `Boman`, `HydrophobicMoment`,
+#' `scale = "KyteDoolittle"`. `pI`, `Charge`, `HydrophobicMoment`,
 #' `InstabilityIndex` and `AliphaticIndex` come from the corresponding
 #' `Peptides` functions. The `frac_*` columns are the fraction of residues in
 #' each amino-acid class (the classes [Peptides::aaComp()] reports), derived here
@@ -192,7 +192,7 @@
 #' @param ph pH at which the net `Charge` is computed. Default `7.4`.
 #'
 #' @return A data frame with one row per **unique** sequence: `Sequence`,
-#'   `Length`, `GRAVY`, `MW`, `pI`, `Charge`, `Boman`, `HydrophobicMoment`,
+#'   `Length`, `GRAVY`, `MW`, `pI`, `Charge`, `HydrophobicMoment`,
 #'   `InstabilityIndex`, `AliphaticIndex` and one `frac_<class>` column per
 #'   amino-acid class. Zero rows when no usable sequence is supplied.
 #'
@@ -202,7 +202,7 @@
 #' peptide_properties(c("SIINFEKL", "GILGFVFTL"))
 peptide_properties <- function(sequences, ph = 7.4) {
   classes <- .aa_classes()
-  cols <- c("Sequence", "Length", "GRAVY", "MW", "pI", "Charge", "Boman",
+  cols <- c("Sequence", "Length", "GRAVY", "MW", "pI", "Charge",
             "HydrophobicMoment", "InstabilityIndex", "AliphaticIndex",
             paste0("frac_", names(classes)))
   seqs <- unique(.clean_sequences(sequences))
@@ -237,7 +237,6 @@ peptide_properties <- function(sequences, ph = 7.4) {
     MW                = Peptides::mw(seqs),
     pI                = Peptides::pI(seqs),
     Charge            = Peptides::charge(seqs, pH = ph),
-    Boman             = Peptides::boman(seqs),
     HydrophobicMoment = Peptides::hmoment(seqs),
     InstabilityIndex  = Peptides::instaIndex(seqs),
     AliphaticIndex    = Peptides::aIndex(seqs),
@@ -255,7 +254,7 @@ peptide_properties <- function(sequences, ph = 7.4) {
 #'
 #' `"core"` is the set a QC read-through needs — peptide length, hydrophobicity,
 #' isoelectric point and net charge. `"extended"` adds the descriptors that need
-#' more interpretation (mass, Boman index, hydrophobic moment, instability and
+#' more interpretation (mass, hydrophobic moment, instability and
 #' aliphatic indices) plus the amino-acid class fractions.
 #'
 #' @param set `"core"` or `"extended"`.
@@ -271,7 +270,7 @@ pepchem_properties <- function(set = c("core", "extended")) {
   set <- match.arg(set)
   core <- c("Length", "GRAVY", "pI", "Charge")
   if (set == "core") return(core)
-  c(core, "MW", "Boman", "HydrophobicMoment", "InstabilityIndex", "AliphaticIndex",
+  c(core, "MW", "HydrophobicMoment", "InstabilityIndex", "AliphaticIndex",
     paste0("frac_", names(.aa_classes())))
 }
 

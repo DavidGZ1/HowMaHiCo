@@ -1,3 +1,29 @@
+# HowMaHiCo 0.29.0
+
+* **Breaking: the Boman index is removed** from `peptide_properties()`, the
+  `extended` set of `pepchem_properties()`, `pepchem_glossary()` and the
+  `04_pepchem` report. Its usual reading, "potential to bind other proteins",
+  is easily mistaken for MHC binding, which it does not measure. Code that read
+  `peptide_properties()$Boman` directly must call `Peptides::boman()` itself.
+* **The focused reports stop on a length-window mismatch.** `report_setup()`
+  compares the window a pre-built `pep_all` was built with (its `Length_range`
+  label, e.g. `"8 to 13 AAs"`) against the window the report derives from
+  `MHCclass` / `ShortPeptideLength*`. With `PepAllSource = "cached"` or `"rda"`,
+  a mismatch now stops with an error naming both windows and the fixes
+  (rebuild with `build_pep_all(shortpep_range = ...)`, render with
+  `PepAllSource = "build"`, or match the params to the cache). It used to
+  render silently, with `pep_short` and `Length_range` disagreeing. A cache with
+  no peptide inside its window carries no window label and is not checked.
+* `get_report_template()` documents its seven templates and validates the name
+  before copying (an unknown name errors, pre-v0.27.0 names resolve with a
+  warning, as in `run_howmahico_report()`). Its default is now
+  `"01_mhc_overview"` (was `"00_mhc_report"`).
+* Documentation: `00_mhc_report` and `00_mhc_upsets` are listed in a separate
+  table of **legacy reports, no longer maintained** (README, vignette,
+  `run_howmahico_report()`, pkgdown index, pipeline script). The README
+  quick-start now renders `01_mhc_overview` with `PepAllSource = "build"`, and
+  the outdated paragraph on the pre-v0.27.0 report names is replaced.
+
 # HowMaHiCo 0.28.3
 
 * `get_mat_log2area()` no longer aborts when a level of `col` has no quantified

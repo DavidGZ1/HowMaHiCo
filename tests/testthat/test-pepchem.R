@@ -235,6 +235,11 @@ test_that("pepchem_properties exposes the two PropertySet choices", {
   # every advertised column really exists on the descriptor table
   expect_true(all(ext %in% names(peptide_properties("SIINFEKL"))))
   expect_error(pepchem_properties("nope"))
+  # Boman was removed (v0.29.0): its "protein-binding potential" reading risks
+  # being confused with MHC binding
+  expect_false("Boman" %in% ext)
+  expect_false("Boman" %in% names(peptide_properties("SIINFEKL")))
+  expect_false("Boman" %in% pepchem_glossary()$Descriptor)
 })
 
 test_that("pepchem_glossary documents every descriptor exactly once", {
